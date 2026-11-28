@@ -36,6 +36,8 @@ Follow in order.
 
    Always read the schema before writing joins — field slugs and reference hints are only visible there.
 
+   `schema data-source` lists every enum field's options beneath its column as `-- enum values: <id>="<label>", ...`, so a filter such as "status is Open" can be written straight from that one call (`--no-expand-enums` omits them). `schema app` and `schema data-sources` leave them out unless you pass `--expand-enums`.
+
 4. **Write the DSQL query.** Follow the rules in [references/dsql-language-reference.md](references/dsql-language-reference.md). Key constraints:
    - Tables are `appSlug.dataSourceSlug` (e.g. `base.task`, `crm.contact`)
    - Always alias every table; qualify all columns in multi-table queries

@@ -36,7 +36,7 @@ Run `kiva <command> --help` for flags. Groups marked **(group)** have their own 
 `get` (data source metadata) · `list` (query records) · `create` · `update` · `delete` · `comments` (group: record comments) · `files` (group: record file attachments, incl. `upload`)
 
 ### dsql — logical SQL querying
-`query` (read-only SELECT over `appSlug.dataSourceSlug`) · `ask` (NL → query → run) · `generate` (NL → query, no run) · `schema` (group: schema discovery). See **kiva-dsql-query-design**.
+`query` (read-only SELECT over `appSlug.dataSourceSlug`) · `ask` (NL → query → run) · `generate` (NL → query, no run) · `schema` (group: schema discovery; `schema data-source <appSlug> <dsSlug>` includes enum option ids and labels, `schema app` / `schema data-sources` do with `--expand-enums`). See **kiva-dsql-query-design**.
 Custom query records (saved, parameterized query templates): `list-custom-query` · `get-custom-query` · `create-custom-query` · `update-custom-query` · `delete-custom-query` · `run-custom-query` (execute; `--debug` = compiled SQL, `--simulate` = EXPLAIN ANALYZE). See **kiva-custom-query**.
 
 ### studio — dev app schema CRUD
@@ -88,7 +88,7 @@ Sub-resource groups (each list/get/create/update/delete): `models` · `tools` ·
 - `-d` is a single value (not repeatable) and there is no `--data-urlencode` — the `-G` JSON-object form above replaces both.
 
 ### AI agents & runtime
-`work` (Kiva Work Agent) · `code` (Kiva Coding Agent) · `kiva "<prompt>"` (shorthand for `kiva work "<prompt>"`: opens the Work Agent with the prompt already sent) · `server` (HTTP bridge from a pi agent to AI SDK `useChat`)
+`work` (Kiva Work Agent) · `code` (Kiva Coding Agent) · `kiva "<prompt>"` (opens an agent with the prompt already sent: the Coding Agent when the prompt asks to build or change software, the Work Agent otherwise; use `kiva work "<prompt>"` or `kiva code "<prompt>"` to choose yourself) · `server` (HTTP bridge from a pi agent to AI SDK `useChat`)
 
 ### browser — browser automation (local Chrome or remote Cloudflare)
 `start` · `url` · `nav` · `snapshot` · `click` · `fill` · `select` · `eval` · `run-script` · `screenshot` · `content` · `console` · `network` · `cookies` · `devtools` · `info` · `tabs` · `wait` · `close`
