@@ -88,7 +88,7 @@ Sub-resource groups (each list/get/create/update/delete): `models` · `tools` ·
 - `-d` is a single value (not repeatable) and there is no `--data-urlencode` — the `-G` JSON-object form above replaces both.
 
 ### AI agents & runtime
-`work` (Kiva Work Agent) · `code` (Kiva Coding Agent) · `server` (HTTP bridge from a pi agent to AI SDK `useChat`)
+`work` (Kiva Work Agent) · `code` (Kiva Coding Agent) · `kiva "<prompt>"` (shorthand for `kiva work "<prompt>"`: opens the Work Agent with the prompt already sent) · `server` (HTTP bridge from a pi agent to AI SDK `useChat`)
 
 ### browser — browser automation (local Chrome or remote Cloudflare)
 `start` · `url` · `nav` · `snapshot` · `click` · `fill` · `select` · `eval` · `run-script` · `screenshot` · `content` · `console` · `network` · `cookies` · `devtools` · `info` · `tabs` · `wait` · `close`
