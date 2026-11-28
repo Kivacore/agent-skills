@@ -513,14 +513,14 @@ Persists a Microsoft / Entra ID-token payload. `sub` is required; all other well
 
 ```ts
 await userIdentity.saveMicrosoft({
-  sub: '6zIRb2daYqUXVlg-xu4dA3nLsJekGkVhZxIg2GLpn2I',
-  oid: 'f0ea18f8-cf7d-4695-8d9e-d9674127b343',
-  tid: 'a2b0309e-37c1-486d-bdbd-4d91b7d25cd5',
-  email: 'anil.beyazoglu@docy.team',
-  name: 'Anıl Beyazoğlu',
-  preferred_username: 'anil.beyazoglu@docy.team',
+  sub: '<subject-id>',
+  oid: '00000000-0000-0000-0000-000000000001',
+  tid: '00000000-0000-0000-0000-000000000002',
+  email: 'jane.doe@example.com',
+  name: 'Jane Doe',
+  preferred_username: 'jane.doe@example.com',
   iss: 'https://login.microsoftonline.com/.../v2.0',
-  aud: '0380d712-0e97-431f-b343-76604e1cfcd1',
+  aud: '00000000-0000-0000-0000-000000000003',
   iat: 1754578886,
   exp: 1754582786
 });
@@ -534,7 +534,7 @@ Persists a Google ID-token payload. `sub` is required; `email` and `name` are ty
 await userIdentity.saveGoogle({
   sub: '110169484474386276334',
   email: 'anil@example.com',
-  name: 'Anıl Beyazoğlu'
+  name: 'Jane Doe'
 });
 ```
 

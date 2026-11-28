@@ -148,7 +148,7 @@ Run these once the UI is in place. `init` seeds them at high orders so they sort
 | **Templates** | Email templates and Print/PDF (HTML) templates — **only if meaningful** | kiva-email-template-design, kiva-print-pdf-template-design |
 | **Access Control** | Design the ACL: roles, permissions, and the organization hierarchy | kiva-acl-design |
 | **Automations** | Event-driven and scheduled automations — **only if meaningful** | kiva-automation-design |
-| **AI Tools (Docy)** | App-scoped AI tools for the base AI agent (Docy) | kiva-app-ai-tools |
+| **AI Tools (Kiva Agent)** | App-scoped AI tools for the base AI agent (Kiva Agent) | kiva-app-ai-tools |
 
 ## Do NOT plan or implement Workspace Settings pages
 
@@ -264,7 +264,7 @@ kiva project-plan upsert-from-architect --artifactDir .kiva/plans/<timestamp>-<s
 - **Shell before content.** Phase 2 builds the navigation hierarchy, dashboard slots, and per-page inner tabs (view types / multi-data-source tabs) with placeholders — before any real page content.
 - **One topic per UI phase, from Phase 3 on.** Implement real page content topic by topic. **Every UI phase ends with exactly two tasks: (1) generate dummy data for that phase's data sources, (2) e2e browser tests via kiva-e2e-browser-testing.**
 - **Data views for every grid/table page.** Any listing page using `useKivaDataGrid` or `useKivaDataTable` needs a task to create its data views with `kiva studio` data-view commands — before the dummy-data and e2e tasks.
-- **Tail phases last, and only if meaningful.** Dashboards → Templates → Access Control → Automations → AI Tools (Docy). Skip Templates/Automations when out of scope.
+- **Tail phases last, and only if meaningful.** Dashboards → Templates → Access Control → Automations → AI Tools (Kiva Agent). Skip Templates/Automations when out of scope.
 - **Never build Workspace Settings pages.** The pages in the exclusion table are provided by the shell — skip them even when requested.
 - **Keep `agent` and `user` tasks separate.** `user` tasks require human action (approval, credentials, deploy). Never assign a `user` task to the agent.
 - **`release-phase` when a phase is complete.** When `set-task-status` returns `completedPhase`, run `release-phase --phaseId <id>` (use `--dryRun` first).
@@ -288,7 +288,7 @@ Once you have drafted the full plan, **stop and self-validate** against this che
 - [ ] The phase's **last two tasks** are, in order: (1) generate dummy data for that phase's data sources, (2) e2e browser tests (kiva-e2e-browser-testing).
 
 **Tail phases**
-- [ ] Present in order and only where meaningful: Dashboards → Templates → Access Control (roles, permissions, org hierarchy) → Automations → AI Tools (Docy).
+- [ ] Present in order and only where meaningful: Dashboards → Templates → Access Control (roles, permissions, org hierarchy) → Automations → AI Tools (Kiva Agent).
 
 **Exclusions & hygiene**
 - [ ] No phase, feature, or task builds a **Workspace Settings** page from the exclusion table.
@@ -311,7 +311,7 @@ Dispatch these for the actual implementation work in each phase:
 | Print/PDF templates | **kiva-print-pdf-template-design** |
 | ACL: roles, permissions, org hierarchy | **kiva-acl-design** |
 | Automations | **kiva-automation-design** |
-| AI tools for Docy | **kiva-app-ai-tools** |
+| AI tools for Kiva Agent | **kiva-app-ai-tools** |
 | Custom AI agents | **kiva-agent-design** |
 | Platform context | **kiva-platform** |
 | CLI reference | **kiva-cli-app** |

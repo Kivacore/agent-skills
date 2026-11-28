@@ -49,7 +49,7 @@ kiva acl operations list --targetType <type> --json
 
 | Slug | Display name | When to grant |
 |---|---|---|
-| `ai-access` | AI Features | Enable AI-powered features (Cody chat, AI suggestions) for the role |
+| `ai-access` | AI Features | Enable AI-powered features (Coding Agent chat, AI suggestions) for the role |
 
 ---
 
@@ -82,7 +82,7 @@ kiva acl operations list --targetType <type> --json
 
 | Slug | Display name | When to grant |
 |---|---|---|
-| `cody` | Cody | Access to Cody coding agent |
+| `cody` | Coding Agent | Access to the Kiva Coding Agent |
 | `studio` | Studio | Access to Studio (no-code schema designer) |
 | `data_sources` | Data Sources | Manage data sources in dev tools |
 | `email_print_templates` | Email/Print Templates | Edit HTML/email export templates |

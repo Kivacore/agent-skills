@@ -29,7 +29,7 @@ This skill holds the *concepts*. For doing the work, use the dedicated skill:
 | Design a data source (schema, fields, relations, enums, access) | **kiva-data-source-design** |
 | Build an automation (triggers + action-node graph) | **kiva-automation-design** |
 | Build a custom AI agent + its sub-resources | **kiva-agent-design** |
-| Author AI tools the system base agent ("Docy") calls | **kiva-app-ai-tools** |
+| Author AI tools the system base agent ("Kiva Agent") calls | **kiva-app-ai-tools** |
 | Design an email template | **kiva-email-template-design** |
 | Design an HTML/PDF print/report template | **kiva-print-pdf-template-design** |
 | Build a public webform that collects submissions into records | **kiva-webform-design** |
@@ -51,7 +51,7 @@ Unified query engine: column selection, 50+ filter operators, aggregations, form
 ### AI Capabilities
 
 AI agent builder with tool binding, knowledge bases, MCP servers, 18+ model providers, agent chaining, task scheduling, persistent memory, chat integrations, and evaluation metrics. Concept overview: [references/ai-capabilities.md](references/ai-capabilities.md).
-→ Build agents: **kiva-agent-design**. Author the tools Docy calls: **kiva-app-ai-tools**.
+→ Build agents: **kiva-agent-design**. Author the tools Kiva Agent calls: **kiva-app-ai-tools**.
 
 ### Automation & Workflows
 

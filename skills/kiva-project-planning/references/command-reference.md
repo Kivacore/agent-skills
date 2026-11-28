@@ -12,7 +12,7 @@ Initialise a new project plan. Creates the plan graph, the standard KIVA backbon
 kiva project-plan init
 ```
 
-Backbone phases created (with `order`): `Data Sources` (1), `Navigation & Layout` (2), `Dashboards` (90), `Templates` (91), `Access Control` (92), `Automations` (93), `AI Tools (Docy)` (94). Orders 10–89 are intentionally left free so you can insert topic-by-topic UI implementation phases between the shell and the tail phases.
+Backbone phases created (with `order`): `Data Sources` (1), `Navigation & Layout` (2), `Dashboards` (90), `Templates` (91), `Access Control` (92), `Automations` (93), `AI Tools (Kiva Agent)` (94). Orders 10–89 are intentionally left free so you can insert topic-by-topic UI implementation phases between the shell and the tail phases.
 
 Returns: `{ alreadyInitialized, graphPath, markdownPath, diagramsDir, phaseCount }`
 

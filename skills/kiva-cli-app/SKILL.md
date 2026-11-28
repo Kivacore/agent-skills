@@ -1,6 +1,6 @@
 ---
 name: kiva-cli-app
-description: Use the KIVA CLI (`kiva`) to interact with the KIVACORE platform from the terminal. Use when the user asks to authenticate, list apps, query or manage data records (`ds`), manage dev app data source schema objects (`studio`) including data sources, fields, enums, data views, forms, webforms, HTML/PDF export templates, and email templates, manage automations and their triggers/action nodes (`automation`), build or edit custom AI agents and their sub-resources (`agent`), set an app's AI agent context or manage app-scoped AI tools (`apps`), list tenant email accounts and send emails (`messaging`), manage tenant account settings — brands, the current user's profile, and tenant regional/formatting preferences (`account`), discover and call connectors (`connect`), send API requests, switch tenants/accounts, discover tenant OpenAPI specs, drive browser automation (`browser`), chat with platform agents (`docy`), launch the pi cowork/coding agents (`worky`/`cody`/`coder`), run the agent bridge server (`server`), manage the repo knowledge graph (`knowledge`) and project plan (`project-plan`), cut releases (`release`), or use the terminal UI via `kiva tui`. Triggers on `kiva ds list`, `kiva ds comments`, `kiva ds files upload`, `kiva studio`, `kiva studio search-fields`, `kiva automation`, `kiva automation create-node`, `kiva agent`, `kiva apps create`, `kiva apps set-agent-context`, `kiva apps ai-tools`, `kiva messaging email send`, `kiva account brands`, `kiva account user-profile`, `kiva account tenant-preferences`, `kiva connect`, `kiva discover`, `kiva auth`, `kiva browser`, `kiva knowledge`, `kiva project-plan`, `kiva release`, `kiva server`, `kiva tui`, or any terminal-based KIVA workflow.
+description: Use the KIVA CLI (`kiva`) to interact with the KIVACORE platform from the terminal. Use when the user asks to authenticate, list apps, query or manage data records (`ds`), manage dev app data source schema objects (`studio`) including data sources, fields, enums, data views, forms, webforms, HTML/PDF export templates, and email templates, manage automations and their triggers/action nodes (`automation`), build or edit custom AI agents and their sub-resources (`agent`), set an app's AI agent context or manage app-scoped AI tools (`apps`), list tenant email accounts and send emails (`messaging`), manage tenant account settings — brands, the current user's profile, and tenant regional/formatting preferences (`account`), discover and call connectors (`connect`), send API requests, switch tenants/accounts, discover tenant OpenAPI specs, drive browser automation (`browser`), launch the Kiva Work Agent and Kiva Coding Agent (`work`/`code`), run the agent bridge server (`server`), manage the repo knowledge graph (`knowledge`) and project plan (`project-plan`), cut releases (`release`), or use the terminal UI via `kiva tui`. Triggers on `kiva ds list`, `kiva ds comments`, `kiva ds files upload`, `kiva studio`, `kiva studio search-fields`, `kiva automation`, `kiva automation create-node`, `kiva agent`, `kiva apps create`, `kiva apps set-agent-context`, `kiva apps ai-tools`, `kiva messaging email send`, `kiva account brands`, `kiva account user-profile`, `kiva account tenant-preferences`, `kiva connect`, `kiva discover`, `kiva auth`, `kiva browser`, `kiva knowledge`, `kiva project-plan`, `kiva release`, `kiva server`, `kiva tui`, or any terminal-based KIVA workflow.
 ---
 
 # KIVA CLI
@@ -88,7 +88,7 @@ Sub-resource groups (each list/get/create/update/delete): `models` · `tools` ·
 - `-d` is a single value (not repeatable) and there is no `--data-urlencode` — the `-G` JSON-object form above replaces both.
 
 ### AI agents & runtime
-`docy "<prompt>"` (chat with the platform's main AI agent) · `worky` (pi Cowork agent) · `cody` / `coder` (pi Coding agent) · `server` (HTTP bridge from a pi agent to AI SDK `useChat`)
+`work` (Kiva Work Agent) · `code` (Kiva Coding Agent) · `server` (HTTP bridge from a pi agent to AI SDK `useChat`)
 
 ### browser — browser automation (local Chrome or remote Cloudflare)
 `start` · `url` · `nav` · `snapshot` · `click` · `fill` · `select` · `eval` · `run-script` · `screenshot` · `content` · `console` · `network` · `cookies` · `devtools` · `info` · `tabs` · `wait` · `close`
@@ -105,8 +105,14 @@ Sub-resource groups (each list/get/create/update/delete): `models` · `tools` ·
 ### tui — terminal UI
 `kiva tui` — launch the OpenTUI terminal UI (requires Bun; if Bun is missing, offers to install it in an interactive terminal).
 
+### update — keep the CLI current
+`kiva update` — install the latest published version (`--check` only reports, `--force` reinstalls). In an interactive terminal an outdated `kiva` asks to update before running any command and will not continue until it is current; agents, scripts and CI get a one-line stderr notice instead. `KIVA_SKIP_UPDATE_CHECK=1` skips the check.
+
+### agent-skills — these skills, per folder
+`status` · `install` · `update` — manage the `kivacore/agent-skills` install in the current folder. `work`, `code`, `server`, `tui`, `apps clone` and `apps create --local-development` offer to install or update them in an interactive terminal.
+
 ### Built-ins
-`kiva completions` (shell completion) · `kiva mcp add` (register as MCP server) · `kiva skills add` (sync skill files) · global `--mcp` (start as MCP stdio server).
+`kiva completions` (shell completion) · `kiva mcp add` (register as MCP server) · `kiva skills add` (sync the CLI's generated command skills; not the same as `agent-skills`) · global `--mcp` (start as MCP stdio server).
 
 ## Related skills
 

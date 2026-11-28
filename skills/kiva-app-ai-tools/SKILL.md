@@ -1,18 +1,18 @@
 ---
 name: kiva-app-ai-tools
-description: Add and manage app-scoped AI tools for the KIVA system base agent ("Docy") using the `kiva apps ai-tools` CLI commands, and set app-level agent guidance with `kiva apps set-agent-context`. App-scoped tools are owned by the app and, once the app is installed in a tenant, are automatically available to Docy (the built-in system base assistant) — this is how you give Docy new tools; there is no per-agent wiring and they are not for custom agents. Use when building custom tools the base agent can call — covering all four executable tool types — `data_source_query` (read one data source with author-fixed shaping and parameter-bound filters), `custom_query` (hand-written read-only SELECT SQL with Handlebars templating), `secure_exec` (sandboxed JavaScript that calls the KIVA REST API), and `client_side` (tool executed in the user's browser/app). Triggers on tasks like "add a tool to Docy / the base agent", "create an AI tool for an app", "add a data source query tool", "build a custom query tool", "write a secure_exec tool", "make a client-side tool", "let the base assistant query/look up X", `kiva apps ai-tools create/update/list/get/delete`, `kiva apps set-agent-context`, or writing the agent context that tells the system base assistant (Docy) when to use which app-scoped tool.
+description: Add and manage app-scoped AI tools for the KIVA system base agent ("Kiva Agent") using the `kiva apps ai-tools` CLI commands, and set app-level agent guidance with `kiva apps set-agent-context`. App-scoped tools are owned by the app and, once the app is installed in a tenant, are automatically available to Kiva Agent (the built-in system base assistant) — this is how you give Kiva Agent new tools; there is no per-agent wiring and they are not for custom agents. Use when building custom tools the base agent can call — covering all four executable tool types — `data_source_query` (read one data source with author-fixed shaping and parameter-bound filters), `custom_query` (hand-written read-only SELECT SQL with Handlebars templating), `secure_exec` (sandboxed JavaScript that calls the KIVA REST API), and `client_side` (tool executed in the user's browser/app). Triggers on tasks like "add a tool to Kiva Agent / the base agent", "create an AI tool for an app", "add a data source query tool", "build a custom query tool", "write a secure_exec tool", "make a client-side tool", "let the base assistant query/look up X", `kiva apps ai-tools create/update/list/get/delete`, `kiva apps set-agent-context`, or writing the agent context that tells the system base assistant (Kiva Agent) when to use which app-scoped tool.
 ---
 
 # KIVA App-Scoped AI Tools
 
-Build custom tools that the KIVA system base assistant ("Docy") can call during a conversation. Tools are created per app (`tenant_ai_tool`, `ownership=CUSTOM`, `tenant_app_id=<app>`) with the `kiva apps ai-tools` CLI. Once the app is installed in the tenant, its tools are **automatically available to the base assistant** — there is no per-agent wiring.
+Build custom tools that the KIVA system base assistant ("Kiva Agent") can call during a conversation. Tools are created per app (`tenant_ai_tool`, `ownership=CUSTOM`, `tenant_app_id=<app>`) with the `kiva apps ai-tools` CLI. Once the app is installed in the tenant, its tools are **automatically available to the base assistant** — there is no per-agent wiring.
 
 ## End-to-end workflow
 
 1. **Create the tool** — `kiva apps ai-tools create` with the right `--type` and that type's config.
-2. **Guide the base assistant** (optional but recommended) — `kiva apps set-agent-context` to tell "Docy" *when to use which tool*.
+2. **Guide the base assistant** (optional but recommended) — `kiva apps set-agent-context` to tell Kiva Agent *when to use which tool*.
 
-**App-scoped tools are owned by the app and exclusive to the system base assistant ("Docy").** When the app is installed in the tenant, its tools are attached to Docy automatically — you do **not** (and cannot) wire them to a specific agent, and there is no `agent tools` attach step. If the app is **not** installed in the tenant, its tools are not loaded.
+**App-scoped tools are owned by the app and exclusive to the system base assistant ("Kiva Agent").** When the app is installed in the tenant, its tools are attached to Kiva Agent automatically — you do **not** (and cannot) wire them to a specific agent, and there is no `agent tools` attach step. If the app is **not** installed in the tenant, its tools are not loaded.
 
 > App-scoped tools cannot be attached to custom AI agents. Giving a *custom* agent its own tools is a different, agent-owned flow (`kiva agent tools …`) outside this skill's scope.
 
@@ -81,7 +81,7 @@ Provide **exactly one** of `--value`, `--from-file`, or `--clear`. (This writes 
 - `--type` set, and the matching config provided (see the type's reference file).
 - `input_json_schema` present (even if empty) and describing **only** what the LLM should supply.
 - `description` is specific enough for the model to choose the tool correctly; `key` is `snake_case` and stable.
-- The app is **installed in the tenant** — that's what surfaces its tools to the base assistant (Docy). App-scoped tools auto-attach to Docy only; they're never wired to custom agents.
+- The app is **installed in the tenant** — that's what surfaces its tools to the base assistant (Kiva Agent). App-scoped tools auto-attach to Kiva Agent only; they're never wired to custom agents.
 - Mutating tools (`secure_exec` writes, etc.) consider `--needsApproval true`.
 - Agent context mentions the new tool's `key` and trigger conditions.
-- Verify with `kiva apps ai-tools get --toolId <id>`, then exercise it by chatting with the base assistant (`kiva docy "..."`).
+- Verify with `kiva apps ai-tools get --toolId <id>`, then exercise it by chatting with Kiva Agent in the app.
