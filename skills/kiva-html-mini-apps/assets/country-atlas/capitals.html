@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="kiva-client-id" content="">
+  <meta name="kiva-api-url" content="https://api.kiva.app">
+  <meta name="theme-color" content="#111827">
+  <link rel="icon" href="https://brand-kits.kiva.app/kiva/03_Web/favicon.svg">
+  <title>Capital cards · KIVA</title>
+  <script defer src="./layout.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "preact": "https://cdn.jsdelivr.net/npm/preact@11.2.0/dist/preact.mjs",
+      "preact/hooks": "https://cdn.jsdelivr.net/npm/preact@11.2.0/hooks/dist/hooks.mjs",
+      "@kivacore/signin/core": "https://cdn.jsdelivr.net/npm/@kivacore/signin@0.21.5/dist/core-index.js",
+      "@kivacore/api-client": "https://cdn.jsdelivr.net/npm/@kivacore/api-client@0.5.2/dist/index.js"
+    }
+  }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { max-width: 67rem; margin: 0 auto; padding: 0 clamp(1rem, 5vw, 3.5rem) 3rem; }
+    h1 { margin: clamp(2rem, 6vw, 4.5rem) 0 .8rem; }
+    .lead, .progress { color: var(--quiet); }
+    .deck { max-width: 42rem; margin-top: 2rem; border-top: 2px solid var(--ink); }
+    .card { margin: 1.2rem 0; padding: clamp(1.4rem, 5vw, 3rem); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+    .progress { font-size: .85rem; font-variant-numeric: tabular-nums; }
+    h2 { margin: .8rem 0 1.5rem; font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+    .answer { color: var(--link); font-size: 1.5rem; font-weight: 600; margin: 0 0 1.2rem; }
+    button:disabled { opacity: .55; cursor: wait; }
+    [role="alert"] { border-inline-start: 3px solid var(--danger); padding-inline-start: 1rem; overflow-wrap: anywhere; }
+  </style>
+  <link rel="stylesheet" href="./brand.css">
+</head>
+<body>
+  <kiva-header id="top"><div id="account" slot="account"></div></kiva-header>
+  <main>
+    <h1>Capital cards</h1>
+    <p class="lead">Practice the capitals of countries in your KIVA workspace.</p>
+    <section class="deck" aria-label="Practice deck" id="deck"><p>Loading…</p></section>
+  </main>
+  <kiva-footer></kiva-footer>
+  <noscript>Enable JavaScript to practice country capitals.</noscript>
+  <script type="module" onerror="document.getElementById('deck').textContent = 'Could not load the mini app libraries. Check your connection and reload.'">
+    import { h, render } from 'preact';
+    import { useEffect, useState } from 'preact/hooks';
+    import { AuthManager } from '@kivacore/signin/core';
+    import { BrowserOAuth2TokenStorage } from '@kivacore/api-client';
+
+    const apiUrl = document.querySelector('meta[name="kiva-api-url"]').content;
+    const configuredId = document.querySelector('meta[name="kiva-client-id"]').content;
+    const callback = new URL('./index.html', location.href);
+    // Keep the Atlas key, including its canonical callback path, for every app in this folder.
+    const storageKey = 'kiva:country-atlas:' + apiUrl + ':' + callback.pathname;
+    const account = document.getElementById('account');
+    const deck = document.getElementById('deck');
+
+    function Cards({ client }) {
+      const [cards, setCards] = useState([]);
+      const [index, setIndex] = useState(0);
+      const [revealed, setRevealed] = useState(false);
+      const [error, setError] = useState('');
+      const [loading, setLoading] = useState(true);
+      const [attempt, setAttempt] = useState(0);
+
+      useEffect(() => {
+        const controller = new AbortController();
+        async function load() {
+          setLoading(true);
+          setError('');
+          try {
+            const page = await client.get('/v1/apps/base/data-sources/country/items', {
+              columns: 'name,capital', orderBy: 'id', limit: 24
+            }, { signal: controller.signal });
+            if (!Array.isArray(page?.data)) throw new Error('Kiva returned an unexpected country response.');
+            if (controller.signal.aborted) return;
+            setCards(page.data.filter(row => row?.name && row.capital));
+            setIndex(0);
+            setRevealed(false);
+          } catch (failure) {
+            if (!controller.signal.aborted) setError(failure.message);
+          } finally {
+            if (!controller.signal.aborted) setLoading(false);
+          }
+        }
+        load();
+        return () => controller.abort();
+      }, [client, attempt]);
+
+      if (loading) return h('p', { role: 'status' }, 'Loading capitals…');
+      if (error) return h('div', null, h('p', { role: 'alert' }, error),
+        h('button', { className: 'kiva-secondary', onClick: () => setAttempt(n => n + 1) }, 'Retry'));
+      if (!cards.length) return h('p', null, 'No capitals are available for practice.');
+      const card = cards[index];
+      return h('article', { className: 'card', 'aria-live': 'polite' },
+        h('div', { className: 'progress' }, 'Card ' + (index + 1) + ' of ' + cards.length),
+        h('h2', null, 'What is the capital of ' + card.name + '?'),
+        revealed && h('p', { className: 'answer' }, card.capital),
+        h('button', { className: 'kiva-secondary', onClick: () => {
+          if (revealed) setIndex((index + 1) % cards.length);
+          setRevealed(!revealed);
+        } }, revealed ? 'Next country' : 'Show capital'));
+    }
+
+    async function start() {
+      if (!['http:', 'https:'].includes(location.protocol) || !window.isSecureContext) {
+        deck.textContent = 'Open this page on localhost or an HTTPS site to sign in.';
+        return;
+      }
+      const id = sessionStorage.getItem(storageKey) || configuredId;
+      if (!id) {
+        render(h('p', null, 'Choose a public OAuth client in ',
+          h('a', { href: './index.html' }, 'Country atlas'), ' under Sign in with KIVA → Connection settings.'), deck);
+        return;
+      }
+      const manager = new AuthManager({
+        apiUrl, clientId: id, callbackPath: callback.pathname, redirectUri: callback.href,
+        forceMode: 'standalone', scopes: ['openid', 'User.Read', 'DS.Read.All', 'offline_access'],
+        tokenStorage: new BrowserOAuth2TokenStorage(sessionStorage, storageKey + ':' + id)
+      });
+      manager.subscribe(({ status, error }) => {
+        const client = manager.getClient();
+        render(h('button', { className: client ? 'kiva-secondary' : 'kiva-signin', disabled: status === 'loading', onClick: async event => {
+          const button = event.currentTarget;
+          button.disabled = true;
+          try {
+            if (client) await manager.signOut();
+            else {
+              sessionStorage.setItem(storageKey, id);
+              await manager.signIn();
+            }
+          } catch (failure) {
+            render(h('p', { role: 'alert' }, failure.message), deck);
+          } finally { button.disabled = false; }
+        } }, client ? 'Sign out' : 'Sign in with KIVA'), account);
+        render(client ? h(Cards, { client })
+          : h('p', { role: error ? 'alert' : 'status' }, error?.message || 'Sign in to practice with your workspace directory.'), deck);
+      });
+      await manager.initialize();
+    }
+
+    start().catch(error => render(h('p', { role: 'alert' }, error.message), deck));
+    window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+  </script>
+</body>
+</html>

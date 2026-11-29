@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#111827">
+  <link rel="icon" href="https://brand-kits.kiva.app/kiva/03_Web/favicon.svg">
+  <title>Country atlas · KIVA</title>
+  <script defer src="./layout.js"></script>
+  <!-- Register this folder's index.html as the OAuth redirect for both mini apps. -->
+  <meta name="kiva-client-id" content="">
+  <meta name="kiva-api-url" content="https://api.kiva.app">
+  <!-- React peer imports in the UI components resolve to the same Preact instance as the app. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "preact": "https://cdn.jsdelivr.net/npm/preact@11.2.0/dist/preact.mjs",
+      "preact/hooks": "https://cdn.jsdelivr.net/npm/preact@11.2.0/hooks/dist/hooks.mjs",
+      "react": "https://cdn.jsdelivr.net/npm/preact@11.2.0/compat/dist/compat.mjs",
+      "react-dom": "https://cdn.jsdelivr.net/npm/preact@11.2.0/compat/dist/compat.mjs",
+      "react/jsx-runtime": "https://cdn.jsdelivr.net/npm/preact@11.2.0/jsx-runtime/dist/jsxRuntime.mjs",
+      "@kivacore/shadcn/": "https://esm.sh/@kivacore/shadcn@2.0.0&bundle&external=react,react-dom&target=es2022/",
+      "@kivacore/bklit/": "https://esm.sh/@kivacore/bklit@0.1.0&bundle&external=react,react-dom&target=es2022/",
+      "@kivacore/signin/core": "https://cdn.jsdelivr.net/npm/@kivacore/signin@0.21.5/dist/core-index.js",
+      "@kivacore/api-client": "https://cdn.jsdelivr.net/npm/@kivacore/api-client@0.5.2/dist/index.js"
+    }
+  }
+  </script>
+  <style id="component-styles">/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){:root,:host{--shimmer-angle:20deg}*,:before,:after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-outline-style:solid;--tw-duration:initial;--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial;--tw-animation-delay:0s;--tw-animation-direction:normal;--tw-animation-duration:initial;--tw-animation-fill-mode:none;--tw-animation-iteration-count:1;--tw-enter-blur:0;--tw-enter-opacity:1;--tw-enter-rotate:0;--tw-enter-scale:1;--tw-enter-translate-x:0;--tw-enter-translate-y:0;--tw-exit-blur:0;--tw-exit-opacity:1;--tw-exit-rotate:0;--tw-exit-scale:1;--tw-exit-translate-x:0;--tw-exit-translate-y:0;--scroll-fade-t:0px;--scroll-fade-b:0px;--scroll-fade-s:0px;--scroll-fade-e:0px;--scroll-fade-mask:initial;--shimmer-image:initial;--shimmer-text-fill:initial}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-black:#000;--spacing:.25rem;--container-md:28rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-base:1rem;--text-base--line-height:calc(1.5 / 1);--font-weight-medium:500;--radius-md:calc(var(--radius) - 2px);--blur-xs:4px;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1);--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono)}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}*{border-color:var(--border);outline-color:var(--ring)}@supports (color:color-mix(in lab, red, red)){*{outline-color:color-mix(in oklab, var(--ring) 50%, transparent)}}body{background-color:var(--background);color:var(--foreground)}}@layer components;@layer utilities{.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.absolute{position:absolute}.fixed{position:fixed}.inset-0{inset:0}.top-1\/2{top:50%}.top-4{top:calc(var(--spacing) * 4)}.right-4{right:calc(var(--spacing) * 4)}.left-1\/2{left:50%}.isolate{isolation:isolate}.z-50{z-index:50}.flex{display:flex}.grid{display:grid}.inline-flex{display:inline-flex}.size-6{width:calc(var(--spacing) * 6);height:calc(var(--spacing) * 6)}.size-8{width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8)}.size-9{width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9)}.size-10{width:calc(var(--spacing) * 10);height:calc(var(--spacing) * 10)}.h-6{height:calc(var(--spacing) * 6)}.h-8{height:calc(var(--spacing) * 8)}.h-9{height:calc(var(--spacing) * 9)}.h-10{height:calc(var(--spacing) * 10)}.w-full{width:100%}.max-w-\[calc\(100\%-2rem\)\]{max-width:calc(100% - 2rem)}.min-w-0{min-width:0}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:calc(calc(1 / 2 * 100%) * -1);translate:var(--tw-translate-x) var(--tw-translate-y)}.-translate-y-1\/2{--tw-translate-y:calc(calc(1 / 2 * 100%) * -1);translate:var(--tw-translate-x) var(--tw-translate-y)}.flex-col{flex-direction:column}.flex-col-reverse{flex-direction:column-reverse}.items-center{align-items:center}.justify-center{justify-content:center}.gap-1{gap:var(--spacing)}.gap-1\.5{gap:calc(var(--spacing) * 1.5)}.gap-2{gap:calc(var(--spacing) * 2)}.gap-6{gap:calc(var(--spacing) * 6)}.rounded-\[min\(var\(--radius-md\)\,8px\)\]{border-radius:min(var(--radius-md), 8px)}.rounded-\[min\(var\(--radius-md\)\,10px\)\]{border-radius:min(var(--radius-md), 10px)}.rounded-md{border-radius:calc(var(--radius) - 2px)}.rounded-xl{border-radius:calc(var(--radius) + 4px)}.border{border-style:var(--tw-border-style);border-width:1px}.border-border{border-color:var(--border)}.border-input{border-color:var(--input)}.border-transparent{border-color:#0000}.bg-background{background-color:var(--background)}.bg-black\/10{background-color:#0000001a}@supports (color:color-mix(in lab, red, red)){.bg-black\/10{background-color:color-mix(in oklab, var(--color-black) 10%, transparent)}}.bg-destructive\/10{background-color:var(--destructive)}@supports (color:color-mix(in lab, red, red)){.bg-destructive\/10{background-color:color-mix(in oklab, var(--destructive) 10%, transparent)}}.bg-popover{background-color:var(--popover)}.bg-primary{background-color:var(--primary)}.bg-secondary{background-color:var(--secondary)}.bg-transparent{background-color:#0000}.bg-clip-padding{background-clip:padding-box}.p-6{padding:calc(var(--spacing) * 6)}.px-2{padding-inline:calc(var(--spacing) * 2)}.px-2\.5{padding-inline:calc(var(--spacing) * 2.5)}.py-1{padding-block:var(--spacing)}.font-heading{font-family:var(--font-sans)}.text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.leading-none{--tw-leading:1;line-height:1}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.whitespace-nowrap{white-space:nowrap}.text-destructive{color:var(--destructive)}.text-muted-foreground{color:var(--muted-foreground)}.text-popover-foreground{color:var(--popover-foreground)}.text-primary{color:var(--primary)}.text-primary-foreground{color:var(--primary-foreground)}.text-secondary-foreground{color:var(--secondary-foreground)}.underline-offset-4{text-underline-offset:4px}.shadow-xs{--tw-shadow:0 1px 2px 0 var(--tw-shadow-color,#0000000d);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.ring-1{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.ring-foreground\/10{--tw-ring-color:var(--foreground)}@supports (color:color-mix(in lab, red, red)){.ring-foreground\/10{--tw-ring-color:color-mix(in oklab, var(--foreground) 10%, transparent)}}.outline{outline-style:var(--tw-outline-style);outline-width:1px}.transition-\[color\,box-shadow\]{transition-property:color,box-shadow;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-all{transition-property:all;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.duration-100{--tw-duration:.1s;transition-duration:.1s}.outline-none{--tw-outline-style:none;outline-style:none}.select-none{-webkit-user-select:none;user-select:none}.file\:inline-flex::file-selector-button{display:inline-flex}.file\:h-7::file-selector-button{height:calc(var(--spacing) * 7)}.file\:border-0::file-selector-button{border-style:var(--tw-border-style);border-width:0}.file\:bg-transparent::file-selector-button{background-color:#0000}.file\:text-sm::file-selector-button{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.file\:font-medium::file-selector-button{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.file\:text-foreground::file-selector-button{color:var(--foreground)}.placeholder\:text-muted-foreground::placeholder{color:var(--muted-foreground)}@media (hover:hover){.hover\:bg-\[color-mix\(in_oklch\,var\(--secondary\)\,var\(--foreground\)_5\%\)\]:hover{background-color:var(--secondary)}@supports (color:color-mix(in lab, red, red)){.hover\:bg-\[color-mix\(in_oklch\,var\(--secondary\)\,var\(--foreground\)_5\%\)\]:hover{background-color:color-mix(in oklch,var(--secondary),var(--foreground) 5%)}}.hover\:bg-destructive\/20:hover{background-color:var(--destructive)}@supports (color:color-mix(in lab, red, red)){.hover\:bg-destructive\/20:hover{background-color:color-mix(in oklab, var(--destructive) 20%, transparent)}}.hover\:bg-muted:hover{background-color:var(--muted)}.hover\:bg-primary\/80:hover{background-color:var(--primary)}@supports (color:color-mix(in lab, red, red)){.hover\:bg-primary\/80:hover{background-color:color-mix(in oklab, var(--primary) 80%, transparent)}}.hover\:text-foreground:hover{color:var(--foreground)}.hover\:underline:hover{text-decoration-line:underline}}.focus-visible\:border-destructive\/40:focus-visible{border-color:var(--destructive)}@supports (color:color-mix(in lab, red, red)){.focus-visible\:border-destructive\/40:focus-visible{border-color:color-mix(in oklab, var(--destructive) 40%, transparent)}}.focus-visible\:border-ring:focus-visible{border-color:var(--ring)}.focus-visible\:ring-3:focus-visible{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.focus-visible\:ring-destructive\/20:focus-visible{--tw-ring-color:var(--destructive)}@supports (color:color-mix(in lab, red, red)){.focus-visible\:ring-destructive\/20:focus-visible{--tw-ring-color:color-mix(in oklab, var(--destructive) 20%, transparent)}}.focus-visible\:ring-ring\/50:focus-visible{--tw-ring-color:var(--ring)}@supports (color:color-mix(in lab, red, red)){.focus-visible\:ring-ring\/50:focus-visible{--tw-ring-color:color-mix(in oklab, var(--ring) 50%, transparent)}}.active\:not-aria-\[haspopup\]\:translate-y-px:active:not([aria-haspopup]){--tw-translate-y:1px;translate:var(--tw-translate-x) var(--tw-translate-y)}.disabled\:pointer-events-none:disabled{pointer-events:none}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-50:disabled{opacity:.5}:where([data-slot=button-group]) .in-data-\[slot\=button-group\]\:rounded-md{border-radius:calc(var(--radius) - 2px)}.has-data-\[icon\=inline-end\]\:pr-1\.5:has([data-icon=inline-end]){padding-right:calc(var(--spacing) * 1.5)}.has-data-\[icon\=inline-end\]\:pr-2:has([data-icon=inline-end]){padding-right:calc(var(--spacing) * 2)}.has-data-\[icon\=inline-start\]\:pl-1\.5:has([data-icon=inline-start]){padding-left:calc(var(--spacing) * 1.5)}.has-data-\[icon\=inline-start\]\:pl-2:has([data-icon=inline-start]){padding-left:calc(var(--spacing) * 2)}.aria-expanded\:bg-muted[aria-expanded=true]{background-color:var(--muted)}.aria-expanded\:bg-secondary[aria-expanded=true]{background-color:var(--secondary)}.aria-expanded\:text-foreground[aria-expanded=true]{color:var(--foreground)}.aria-expanded\:text-secondary-foreground[aria-expanded=true]{color:var(--secondary-foreground)}.aria-invalid\:border-destructive[aria-invalid=true]{border-color:var(--destructive)}.aria-invalid\:ring-3[aria-invalid=true]{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.aria-invalid\:ring-destructive\/20[aria-invalid=true]{--tw-ring-color:var(--destructive)}@supports (color:color-mix(in lab, red, red)){.aria-invalid\:ring-destructive\/20[aria-invalid=true]{--tw-ring-color:color-mix(in oklab, var(--destructive) 20%, transparent)}}@supports ((-webkit-backdrop-filter:var(--tw)) or (backdrop-filter:var(--tw))){.supports-backdrop-filter\:backdrop-blur-xs{--tw-backdrop-blur:blur(var(--blur-xs));-webkit-backdrop-filter:var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );backdrop-filter:var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, )}}@media (min-width:40rem){.sm\:max-w-md{max-width:var(--container-md)}.sm\:flex-row{flex-direction:row}.sm\:justify-end{justify-content:flex-end}}@media (min-width:48rem){.md\:text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}}.dark\:border-input:is(.dark *){border-color:var(--input)}.dark\:bg-destructive\/20:is(.dark *){background-color:var(--destructive)}@supports (color:color-mix(in lab, red, red)){.dark\:bg-destructive\/20:is(.dark *){background-color:color-mix(in oklab, var(--destructive) 20%, transparent)}}.dark\:bg-input\/30:is(.dark *){background-color:var(--input)}@supports (color:color-mix(in lab, red, red)){.dark\:bg-input\/30:is(.dark *){background-color:color-mix(in oklab, var(--input) 30%, transparent)}}@media (hover:hover){.dark\:hover\:bg-destructive\/30:is(.dark *):hover{background-color:var(--destructive)}@supports (color:color-mix(in lab, red, red)){.dark\:hover\:bg-destructive\/30:is(.dark *):hover{background-color:color-mix(in oklab, var(--destructive) 30%, transparent)}}.dark\:hover\:bg-input\/50:is(.dark *):hover{background-color:var(--input)}@supports (color:color-mix(in lab, red, red)){.dark\:hover\:bg-input\/50:is(.dark *):hover{background-color:color-mix(in oklab, var(--input) 50%, transparent)}}.dark\:hover\:bg-muted\/50:is(.dark *):hover{background-color:var(--muted)}@supports (color:color-mix(in lab, red, red)){.dark\:hover\:bg-muted\/50:is(.dark *):hover{background-color:color-mix(in oklab, var(--muted) 50%, transparent)}}}.dark\:focus-visible\:ring-destructive\/40:is(.dark *):focus-visible{--tw-ring-color:var(--destructive)}@supports (color:color-mix(in lab, red, red)){.dark\:focus-visible\:ring-destructive\/40:is(.dark *):focus-visible{--tw-ring-color:color-mix(in oklab, var(--destructive) 40%, transparent)}}.dark\:aria-invalid\:border-destructive\/50:is(.dark *)[aria-invalid=true]{border-color:var(--destructive)}@supports (color:color-mix(in lab, red, red)){.dark\:aria-invalid\:border-destructive\/50:is(.dark *)[aria-invalid=true]{border-color:color-mix(in oklab, var(--destructive) 50%, transparent)}}.dark\:aria-invalid\:ring-destructive\/40:is(.dark *)[aria-invalid=true]{--tw-ring-color:var(--destructive)}@supports (color:color-mix(in lab, red, red)){.dark\:aria-invalid\:ring-destructive\/40:is(.dark *)[aria-invalid=true]{--tw-ring-color:color-mix(in oklab, var(--destructive) 40%, transparent)}}.data-open\:animate-in:where([data-state=open]),.data-open\:animate-in:where([data-open]:not([data-open=false])){animation:enter var(--tw-animation-duration,var(--tw-duration,.15s))var(--tw-ease,ease)var(--tw-animation-delay,0s)var(--tw-animation-iteration-count,1)var(--tw-animation-direction,normal)var(--tw-animation-fill-mode,none)}.data-open\:fade-in-0:where([data-state=open]),.data-open\:fade-in-0:where([data-open]:not([data-open=false])){--tw-enter-opacity:0}.data-open\:zoom-in-95:where([data-state=open]),.data-open\:zoom-in-95:where([data-open]:not([data-open=false])){--tw-enter-scale:.95}.data-closed\:animate-out:where([data-state=closed]),.data-closed\:animate-out:where([data-closed]:not([data-closed=false])){animation:exit var(--tw-animation-duration,var(--tw-duration,.15s))var(--tw-ease,ease)var(--tw-animation-delay,0s)var(--tw-animation-iteration-count,1)var(--tw-animation-direction,normal)var(--tw-animation-fill-mode,none)}.data-closed\:fade-out-0:where([data-state=closed]),.data-closed\:fade-out-0:where([data-closed]:not([data-closed=false])){--tw-exit-opacity:0}.data-closed\:zoom-out-95:where([data-state=closed]),.data-closed\:zoom-out-95:where([data-closed]:not([data-closed=false])){--tw-exit-scale:.95}.\[\&_svg\]\:pointer-events-none svg{pointer-events:none}.\[\&_svg\]\:shrink-0 svg{flex-shrink:0}.\[\&_svg\:not\(\[class\*\=\'size-\'\]\)\]\:size-3 svg:not([class*=size-]){width:calc(var(--spacing) * 3);height:calc(var(--spacing) * 3)}.\[\&_svg\:not\(\[class\*\=\'size-\'\]\)\]\:size-4 svg:not([class*=size-]){width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4)}:is(.\*\:\[a\]\:underline>*):is(a){text-decoration-line:underline}:is(.\*\:\[a\]\:underline-offset-3>*):is(a){text-underline-offset:3px}@media (hover:hover){:is(.\*\:\[a\]\:hover\:text-foreground>*):is(a):hover{color:var(--foreground)}}}@property --tw-animation-delay{syntax:"*";inherits:false;initial-value:0s}@property --tw-animation-direction{syntax:"*";inherits:false;initial-value:normal}@property --tw-animation-duration{syntax:"*";inherits:false}@property --tw-animation-fill-mode{syntax:"*";inherits:false;initial-value:none}@property --tw-animation-iteration-count{syntax:"*";inherits:false;initial-value:1}@property --tw-enter-blur{syntax:"*";inherits:false;initial-value:0}@property --tw-enter-opacity{syntax:"*";inherits:false;initial-value:1}@property --tw-enter-rotate{syntax:"*";inherits:false;initial-value:0}@property --tw-enter-scale{syntax:"*";inherits:false;initial-value:1}@property --tw-enter-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-enter-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-blur{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-opacity{syntax:"*";inherits:false;initial-value:1}@property --tw-exit-rotate{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-scale{syntax:"*";inherits:false;initial-value:1}@property --tw-exit-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-translate-y{syntax:"*";inherits:false;initial-value:0}@property --scroll-fade-t{syntax:"<length-percentage>";inherits:false;initial-value:0}@property --scroll-fade-b{syntax:"<length-percentage>";inherits:false;initial-value:0}@property --scroll-fade-s{syntax:"<length-percentage>";inherits:false;initial-value:0}@property --scroll-fade-e{syntax:"<length-percentage>";inherits:false;initial-value:0}@property --scroll-fade-mask{syntax:"*";inherits:false}@property --shimmer-angle{syntax:"<angle>";inherits:true;initial-value:20deg}@property --shimmer-image{syntax:"*";inherits:false}@property --shimmer-text-fill{syntax:"*";inherits:false}@media (prefers-reduced-motion:reduce){.shimmer{-webkit-text-fill-color:currentColor;background-image:none;animation:none}}:root{--background:oklch(100% 0 0);--foreground:oklch(14.1% .005 285.823);--card:oklch(100% 0 0);--card-foreground:oklch(14.1% .005 285.823);--popover:oklch(100% 0 0);--popover-foreground:oklch(14.1% .005 285.823);--primary:oklch(21% .006 285.885);--primary-foreground:oklch(98.5% 0 0);--secondary:oklch(96.7% .001 286.375);--secondary-foreground:oklch(21% .006 285.885);--muted:oklch(96.7% .001 286.375);--muted-foreground:oklch(55.2% .016 285.938);--accent:oklch(96.7% .001 286.375);--accent-foreground:oklch(21% .006 285.885);--destructive:oklch(57.7% .245 27.325);--border:oklch(92% .004 286.32);--input:oklch(92% .004 286.32);--ring:oklch(70.5% .015 286.067);--chart-1:oklch(87.1% .006 286.286);--chart-2:oklch(55.2% .016 285.938);--chart-3:oklch(44.2% .017 285.786);--chart-4:oklch(37% .013 285.805);--chart-5:oklch(27.4% .006 286.033);--radius:.625rem;--sidebar:oklch(98.5% 0 0);--sidebar-foreground:oklch(14.1% .005 285.823);--sidebar-primary:oklch(21% .006 285.885);--sidebar-primary-foreground:oklch(98.5% 0 0);--sidebar-accent:oklch(96.7% .001 286.375);--sidebar-accent-foreground:oklch(21% .006 285.885);--sidebar-border:oklch(92% .004 286.32);--sidebar-ring:oklch(70.5% .015 286.067)}.dark{--background:oklch(14.1% .005 285.823);--foreground:oklch(98.5% 0 0);--card:oklch(21% .006 285.885);--card-foreground:oklch(98.5% 0 0);--popover:oklch(21% .006 285.885);--popover-foreground:oklch(98.5% 0 0);--primary:oklch(92% .004 286.32);--primary-foreground:oklch(21% .006 285.885);--secondary:oklch(27.4% .006 286.033);--secondary-foreground:oklch(98.5% 0 0);--muted:oklch(27.4% .006 286.033);--muted-foreground:oklch(70.5% .015 286.067);--accent:oklch(27.4% .006 286.033);--accent-foreground:oklch(98.5% 0 0);--destructive:oklch(70.4% .191 22.216);--border:oklch(100% 0 0/.1);--input:oklch(100% 0 0/.15);--ring:oklch(55.2% .016 285.938);--chart-1:oklch(87.1% .006 286.286);--chart-2:oklch(55.2% .016 285.938);--chart-3:oklch(44.2% .017 285.786);--chart-4:oklch(37% .013 285.805);--chart-5:oklch(27.4% .006 286.033);--sidebar:oklch(21% .006 285.885);--sidebar-foreground:oklch(98.5% 0 0);--sidebar-primary:oklch(48.8% .243 264.376);--sidebar-primary-foreground:oklch(98.5% 0 0);--sidebar-accent:oklch(27.4% .006 286.033);--sidebar-accent-foreground:oklch(98.5% 0 0);--sidebar-border:oklch(100% 0 0/.1);--sidebar-ring:oklch(55.2% .016 285.938)}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-duration{syntax:"*";inherits:false}@property --tw-backdrop-blur{syntax:"*";inherits:false}@property --tw-backdrop-brightness{syntax:"*";inherits:false}@property --tw-backdrop-contrast{syntax:"*";inherits:false}@property --tw-backdrop-grayscale{syntax:"*";inherits:false}@property --tw-backdrop-hue-rotate{syntax:"*";inherits:false}@property --tw-backdrop-invert{syntax:"*";inherits:false}@property --tw-backdrop-opacity{syntax:"*";inherits:false}@property --tw-backdrop-saturate{syntax:"*";inherits:false}@property --tw-backdrop-sepia{syntax:"*";inherits:false}@keyframes enter{0%{opacity:var(--tw-enter-opacity,1);transform:translate3d(var(--tw-enter-translate-x,0),var(--tw-enter-translate-y,0),0)scale3d(var(--tw-enter-scale,1),var(--tw-enter-scale,1),var(--tw-enter-scale,1))rotate(var(--tw-enter-rotate,0));filter:blur(var(--tw-enter-blur,0))}}@keyframes exit{to{opacity:var(--tw-exit-opacity,1);transform:translate3d(var(--tw-exit-translate-x,0),var(--tw-exit-translate-y,0),0)scale3d(var(--tw-exit-scale,1),var(--tw-exit-scale,1),var(--tw-exit-scale,1))rotate(var(--tw-exit-rotate,0));filter:blur(var(--tw-exit-blur,0))}}</style>
+  <style>
+    :root {
+      --background: var(--paper); --foreground: var(--ink); --primary: var(--ink); --primary-foreground: var(--paper);
+      --border: var(--line); --input: #9ca3af; --ring: var(--link); --popover: var(--paper); --popover-foreground: var(--ink);
+      --muted: var(--soft); --muted-foreground: var(--quiet); --accent: var(--soft); --accent-foreground: var(--ink);
+    }
+    body { margin: 0; }
+    .frame { max-width: 67rem; margin-inline: auto; padding-inline: clamp(1rem, 5vw, 3.5rem); }
+    .hero { display: flex; align-items: end; justify-content: space-between; gap: 2rem; padding-block: clamp(2.3rem, 6vw, 4.5rem) 2.25rem; }
+    h1 { margin: 0 0 .8rem; }
+    .lead, .muted { color: var(--quiet); }
+    .source { display: inline-block; border-radius: 999px; padding: .25rem .75rem; color: var(--ink); background: var(--soft); white-space: nowrap; font-size: .875rem; font-weight: 600; }
+    .source.live { background: var(--success); }
+    .directory { border-top: 2px solid var(--ink); margin-bottom: 3rem; }
+    .toolbar { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding-block: 1.15rem; }
+    label { display: block; font-size: .8rem; font-weight: 650; margin-bottom: .35rem; }
+    .search { width: min(100%, 25rem); }
+    input[data-slot="input"] { background: white; height: 2.6rem; font: inherit; padding-inline: .85rem; }
+    .count { color: var(--quiet); font-size: .88rem; white-space: nowrap; padding-bottom: .5rem; font-variant-numeric: tabular-nums; }
+    .breakdown { margin-bottom: 1rem; }
+    .breakdown summary { width: fit-content; cursor: pointer; font-weight: 600; }
+    .breakdown-body { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5rem; margin-block: .75rem; }
+    .breakdown ul { list-style: none; padding: 0; }
+    .breakdown li { display: flex; align-items: center; gap: .6rem; font-size: .88rem; }
+    .swatch { width: .65rem; height: .65rem; border-radius: 50%; }
+    .region-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--soft); color: var(--quiet); }
+    td, th { padding: .7rem 1rem; border-bottom: 1px solid var(--line); }
+    td { font-size: .91rem; }
+    .country[data-slot="button"] { height: auto; min-height: 2.25rem; padding: 0; background: transparent; color: var(--ink); justify-content: start; font-size: .99rem; font-weight: 620; white-space: normal; text-align: left; }
+    .country:hover .name { color: var(--link-hover); text-decoration: underline; text-underline-offset: .2em; }
+    .code { font: 500 .8125rem/1.4 var(--font-mono); color: var(--link); }
+    .country .code { min-width: 2rem; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+    .facts dt, .details-note { color: var(--quiet); font-size: .82rem; }
+    .facts dd { margin: .2rem 0; font-weight: 600; }
+    .instructions { display: grid; gap: 1rem; }
+    .instructions code { display: block; overflow-wrap: anywhere; margin-top: .35rem; color: var(--ink); }
+    .notice { padding: .75rem 1rem; border-inline-start: 3px solid var(--danger); color: var(--ink); overflow-wrap: anywhere; }
+    .empty { text-align: center; color: var(--quiet); padding: 2.5rem 1rem; }
+    [data-slot="dialog-content"] { max-height: 90dvh; overflow-y: auto; }
+    [data-slot="dialog-title"] { font: 600 1.5rem/1.25 var(--font-sans); letter-spacing: -.01em; padding-right: 1.5rem; }
+    body:has(.kiva-login) [data-slot="dialog-overlay"] { background: #f9fafb; }
+    [data-slot="dialog-content"].kiva-login { width: calc(100% - 2rem); max-width: 400px; padding: min(40px, 8vw); gap: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; text-align: center; }
+    .kiva-login img { width: auto; height: 28px; margin: 0 auto 24px; }
+    .kiva-login [data-slot="dialog-title"] { padding: 0; }
+    .kiva-login [data-slot="dialog-description"] { margin: 8px 0 24px; font-size: 1rem; color: #6b7280; }
+    .kiva-login details { text-align: start; }
+    .kiva-login summary { cursor: pointer; color: var(--link); font-size: .875rem; }
+    .kiva-login details label { margin-top: .75rem; }
+    .kiva-login .kiva-signin { width: 100%; }
+    .kiva-login code { font-family: var(--font-mono); }
+    .retry { margin-left: .6rem; }
+    @media (max-width: 38rem) {
+      .hero { align-items: start; flex-direction: column; gap: .9rem; padding-bottom: 1.5rem; }
+      th, td { padding-inline: .45rem; }
+      .region { display: none; }
+      .toolbar { align-items: start; flex-direction: column; gap: .5rem; }
+      .search { width: 100%; }
+      .count { padding: 0; }
+    }
+  </style>
+  <link rel="stylesheet" href="./brand.css">
+</head>
+<body>
+  <div class="frame">
+    <kiva-header id="top"><div id="account" slot="account"></div></kiva-header>
+    <div id="app"></div>
+    <kiva-footer></kiva-footer>
+  </div>
+  <noscript>Enable JavaScript to open the country atlas.</noscript>
+  <!-- App source. Edit this module, save the HTML, and reload the browser. -->
+  <script type="module" onerror="document.getElementById('app').textContent = 'Could not load the atlas libraries. Check your connection and reload.'">
+    import { h, render } from 'preact';
+    import { useEffect, useState } from 'preact/hooks';
+    import { Button } from '@kivacore/shadcn/button';
+    import { Input } from '@kivacore/shadcn/input';
+    import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@kivacore/shadcn/dialog';
+    import { AuthManager } from '@kivacore/signin/core';
+    import { BrowserOAuth2TokenStorage } from '@kivacore/api-client';
+
+    const apiUrl = document.querySelector('meta[name="kiva-api-url"]').content;
+    const configuredId = document.querySelector('meta[name="kiva-client-id"]').content.trim();
+    const callback = new URL('./index.html', location.href);
+    const callbackPath = callback.pathname;
+    const redirectUri = callback.href;
+    // Both pages use the original Atlas token key to preserve existing same-tab sessions.
+    const storageKey = 'kiva:country-atlas:' + apiUrl + ':' + callbackPath;
+    const endpoint = '/v1/apps/base/data-sources/country/items';
+    const sample = [
+      ['BR', 'Brazil', 'Brasília', 'Americas', 'BRL'],
+      ['GH', 'Ghana', 'Accra', 'Africa', 'GHS'],
+      ['IS', 'Iceland', 'Reykjavík', 'Europe', 'ISK'],
+      ['JP', 'Japan', 'Tokyo', 'Asia', 'JPY'],
+      ['KE', 'Kenya', 'Nairobi', 'Africa', 'KES'],
+      ['NZ', 'New Zealand', 'Wellington', 'Oceania', 'NZD'],
+      ['PT', 'Portugal', 'Lisbon', 'Europe', 'EUR'],
+      ['TR', 'Türkiye', 'Ankara', 'Asia', 'TRY']
+    ].map(([iso2, name, capital, region, currency]) => ({ iso2, name, capital, region, currency }));
+
+    const message = error => error instanceof Error ? error.message : String(error);
+    const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    const canSignIn = ['http:', 'https:'].includes(location.protocol) && window.isSecureContext;
+    let clientId = configuredId;
+    let manager;
+    let unsubscribe;
+    let session = { status: 'unauthenticated', client: null, error: '' };
+
+    async function signOut() {
+      try { await manager.signOut(); }
+      catch (failure) {
+        session = { ...session, error: message(failure) };
+        redraw();
+      }
+    }
+
+    function redraw() {
+      const account = session.client
+        ? h(Button, { variant: 'outline', className: 'kiva-secondary', onClick: signOut }, 'Sign out')
+        : h(Connection, { busy: session.status === 'loading' });
+      render(account, document.getElementById('account'));
+      render(h(Atlas, { session }), document.getElementById('app'));
+    }
+
+    async function initialize(id) {
+      unsubscribe?.();
+      manager?.destroy();
+      clientId = id;
+      const storage = new BrowserOAuth2TokenStorage(sessionStorage, storageKey + ':' + id);
+      manager = new AuthManager({
+        apiUrl, clientId: id, callbackPath, redirectUri, forceMode: 'standalone',
+        scopes: ['openid', 'User.Read', 'DS.Read.All', 'offline_access'], tokenStorage: storage
+      });
+      unsubscribe = manager.subscribe(({ status, error }) => {
+        session = { status, client: manager.getClient(), error: error ? message(error) : '' };
+        redraw();
+      });
+      await manager.initialize();
+    }
+
+    async function signIn(id) {
+      sessionStorage.setItem(storageKey, id);
+      if (id !== clientId || !manager) await initialize(id);
+      if (manager.getStatus() === 'error') throw manager.getError();
+      if (manager.getStatus() !== 'authenticated') await manager.signIn();
+    }
+
+    function Connection({ busy }) {
+      const [id, setId] = useState(clientId);
+      const [pending, setPending] = useState(false);
+      const [error, setError] = useState('');
+      async function submit(event) {
+        event.preventDefault();
+        if (!id.trim() || pending) return;
+        setPending(true);
+        setError('');
+        try { await signIn(id.trim()); }
+        catch (failure) { setError(message(failure)); }
+        finally { setPending(false); }
+      }
+      return h(Dialog, null,
+        h(DialogTrigger, { id: 'atlas-signin-trigger', disabled: busy, render: h('button', { type: 'button', className: 'kiva-signin', 'aria-busy': busy }) }, 'Sign in with KIVA'),
+        h(DialogContent, { id: 'atlas-signin-dialog', className: 'kiva-login', 'aria-labelledby': 'atlas-signin-title', 'aria-describedby': 'atlas-signin-description' },
+          h('img', { src: 'https://brand-kits.kiva.app/kiva/01_Logo/SVG/kiva-wordmark-blue.svg', width: 87, height: 28, alt: 'KIVA' }),
+          h(DialogTitle, { id: 'atlas-signin-title' }, 'Country atlas'),
+          h(DialogDescription, { id: 'atlas-signin-description' }, 'Sign in to access your account'),
+          canSignIn ? h('form', { onSubmit: submit, className: 'instructions' },
+            h('details', { open: !configuredId || undefined },
+              h('summary', null, 'Connection settings'),
+              h('label', { htmlFor: 'client-id' }, 'Public OAuth client ID'),
+              h(Input, { id: 'client-id', required: true, value: id, autoComplete: 'off', onInput: e => setId(e.currentTarget.value) }),
+              h('p', { className: 'details-note' }, 'Registered redirect URL', h('code', null, redirectUri))),
+            error && h('p', { role: 'alert', className: 'notice' }, error),
+            h('button', { type: 'submit', className: 'kiva-signin', disabled: pending || !id.trim(), 'aria-busy': pending }, 'Sign in with KIVA'))
+          : h('p', { className: 'details-note' }, 'Open this page on localhost or an HTTPS site to sign in.')));
+    }
+
+    function CountryRow({ country }) {
+      const { name, iso2, capital, region, currency } = country;
+      const facts = [['Capital', capital], ['Region', region], ['Currency', currency], ['ISO code', iso2]];
+      return h('tr', null,
+        h('td', null, h(Dialog, null,
+          h(DialogTrigger, { render: h(Button, { variant: 'ghost', className: 'country' }), 'aria-label': 'View ' + name },
+            h('span', { className: 'code', 'aria-hidden': 'true' }, iso2 || '—'), h('span', { className: 'name' }, name)),
+          h(DialogContent, null, h(DialogTitle, null, name), h(DialogDescription, null, 'Country details'),
+            h('dl', { className: 'facts' }, facts.map(([label, value]) =>
+              h('div', { key: label }, h('dt', null, label), h('dd', null, value || '—'))))))),
+        h('td', null, capital || '—'), h('td', { className: 'region' }, region || '—'),
+        h('td', { className: 'code' }, currency || '—'));
+    }
+
+    const regionColors = ['#2887EB', '#34D399', '#FB923C', '#91C1FC', '#F87171', '#034A8D', '#9CA3AF'];
+    const regionName = row => String(row.region ?? '').trim() || 'Unspecified';
+
+    function RegionBreakdown({ rows, visible }) {
+      const [chart, setChart] = useState(null);
+      const [unavailable, setUnavailable] = useState(false);
+      async function loadChart(event) {
+        if (!event.currentTarget.open || chart) return;
+        try { setChart(await import('@kivacore/bklit/pie-chart')); }
+        catch { setUnavailable(true); }
+      }
+      const counts = new Map();
+      for (const country of visible) {
+        const label = regionName(country);
+        counts.set(label, (counts.get(label) || 0) + 1);
+      }
+      const regions = [...new Set(rows.map(regionName))].sort();
+      const data = regions.map((label, i) => ({
+        label, value: counts.get(label) || 0, color: regionColors[i % regionColors.length]
+      })).filter(item => item.value);
+
+      return h('details', { className: 'breakdown', onToggle: loadChart },
+        h('summary', null, 'Countries by region'),
+        data.length ? h('div', { className: 'breakdown-body' },
+          chart ? h('div', { role: 'img', 'aria-label': 'Countries by region' },
+            h(chart.PieChart, { data, size: 140, innerRadius: 35, padAngle: .035 },
+              data.map(({ label }, index) => h(chart.PieSlice, { key: label, index }))))
+            : h('p', { className: 'muted', role: 'status' }, unavailable ? 'Chart unavailable.' : 'Loading chart…'),
+          h('ul', { 'aria-label': 'Region counts' }, data.map(({ label, value, color }) =>
+            h('li', { key: label }, h('span', { className: 'swatch', style: { backgroundColor: color }, 'aria-hidden': 'true' }),
+              label, ' ', h('span', { className: 'region-count' }, value)))))
+          : h('p', { className: 'muted' }, 'No countries to chart.'));
+    }
+
+    function CountryTable({ visible, pending, filtered }) {
+      const headers = ['Country', 'Capital', 'Region', 'Currency'].map(label =>
+        h('th', { scope: 'col', key: label, className: label === 'Region' ? 'region' : '' }, label));
+      const body = visible.map(row => h(CountryRow, { key: row.id || row.iso2 || row.name, country: row }));
+      if (!pending && !body.length) {
+        const text = filtered ? 'No countries match your search.' : 'This workspace has no countries.';
+        body.push(h('tr', { key: 'empty' }, h('td', { colSpan: 4, className: 'empty' }, text)));
+      }
+      return h('table', { 'aria-label': 'Countries', 'aria-busy': Boolean(pending) },
+        h('thead', null, h('tr', null, headers)), h('tbody', null, body));
+    }
+
+    function Atlas({ session }) {
+      const [query, setQuery] = useState('');
+      const [attempt, setAttempt] = useState(0);
+      const [result, setResult] = useState(null);
+      const { client } = session;
+      useEffect(() => {
+        if (!client) { setResult(null); return; }
+        const controller = new AbortController();
+        async function load() {
+          try {
+            const countries = [];
+            const pageSize = 100;
+            for (let offset = 0; ; offset += pageSize) {
+              const page = await client.get(endpoint, {
+                columns: 'id,name,iso2,capital,region,currency', orderBy: 'id', limit: pageSize, offset
+              }, { signal: controller.signal });
+              if (!Array.isArray(page?.data)) throw new Error('Kiva returned an unexpected country response.');
+              countries.push(...page.data.filter(row => typeof row?.name === 'string'));
+              if (page.data.length < pageSize) break;
+            }
+            countries.sort((a, b) => a.name.localeCompare(b.name));
+            if (!controller.signal.aborted) setResult({ client, attempt, countries });
+          } catch (failure) {
+            if (!controller.signal.aborted) setResult({ client, attempt, error: message(failure) });
+          }
+        }
+        load();
+        return () => controller.abort();
+      }, [client, attempt]);
+
+      const current = result?.client === client && result?.attempt === attempt ? result : null;
+      const pending = client && !current;
+      const rows = client ? current?.countries || [] : sample;
+      const needle = fold(query.trim());
+      const visible = rows.filter(row => fold([row.name, row.iso2, row.capital, row.region, row.currency].join(' ')).includes(needle));
+      const count = needle ? visible.length + ' of ' + rows.length : String(rows.length);
+      return h('main', null,
+        h('section', { className: 'hero', 'aria-labelledby': 'title' },
+          h('div', null, h('h1', { id: 'title' }, 'Country atlas'), h('p', { className: 'lead' }, 'A directory of countries, capitals and currencies.')),
+          h('span', { className: client ? 'source live' : 'source' }, client ? 'KIVA workspace' : 'Sample directory')),
+        session.error && h('p', { role: 'alert', className: 'notice' }, session.error),
+        h('section', { className: 'directory', 'aria-label': 'Country directory' },
+          h('div', { className: 'toolbar' }, h('div', { className: 'search' },
+            h('label', { htmlFor: 'search' }, 'Search the directory'),
+            h(Input, { id: 'search', type: 'search', placeholder: 'Country, capital or currency', value: query, onInput: e => setQuery(e.currentTarget.value) })),
+            h('div', { className: 'count', role: 'status' }, pending ? 'Loading countries…' : current?.error ? '' : count + (rows.length === 1 ? ' country' : ' countries'))),
+          !pending && !current?.error && h(RegionBreakdown, { rows, visible }),
+          current?.error ? h('p', { className: 'notice', role: 'alert' }, 'Country request failed. ' + current.error,
+            h(Button, { variant: 'outline', size: 'sm', className: 'retry', onClick: () => setAttempt(n => n + 1) }, 'Retry')) :
+            h(CountryTable, { visible, pending, filtered: Boolean(rows.length) })));
+    }
+
+    try {
+      if (canSignIn) clientId = sessionStorage.getItem(storageKey) || configuredId;
+      const params = new URLSearchParams(location.search);
+      const isCallback = location.pathname === callbackPath && (params.has('code') || params.has('error'));
+      if (clientId && canSignIn) {
+        session.status = 'loading';
+        redraw();
+        await initialize(clientId);
+      }
+      if (isCallback && !session.client) {
+        session.error ||= 'Your session could not be restored. Select “Sign in with KIVA” to try again.';
+        history.replaceState(null, '', callbackPath);
+      }
+    } catch (error) {
+      session = { status: 'unauthenticated', client: null, error: message(error) };
+    }
+    redraw();
+    // A different page may have signed out while this one was in the back/forward cache.
+    window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+  </script>
+
+  <!-- Notices for the component stylesheet embedded above. -->
+  <script type="text/plain" id="third-party-notices">tailwindcss
+MIT License
+
+Copyright (c) Tailwind Labs, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+tw-animate-css
+MIT License
+
+Copyright (c) 2025 Wombosvideo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+shadcn/ui
+MIT License
+
+Copyright (c) 2023 shadcn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</script>
+</body>
+</html>
