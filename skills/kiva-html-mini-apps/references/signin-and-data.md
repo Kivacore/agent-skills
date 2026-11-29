@@ -1,5 +1,7 @@
 # Sign-in and live data
 
+For a Neutralino executable, use the same client discovery and data reads below. Follow the [desktop guide](neutralino-desktop.md#configure-the-client) for origin registration and device sign-in.
+
 ## Choose the public client in the right environment
 
 ```sh
@@ -11,7 +13,7 @@ Read the API base URL and tenant from the active CLI context. To narrow the list
 
 Set `meta[name=kiva-api-url]` on **every page** to the chosen API origin. Set `meta[name=kiva-client-id]` everywhere to the chosen public client ID, or leave it blank and enter the ID through Atlas → Sign in with KIVA → Connection settings. A browser client uses authorization code with PKCE. Keep client secrets, CLI tokens and stored browser credentials out of the deliverable.
 
-Register the exact URL obtained from `new URL('./index.html', location.href).href` on either app page. For a local server that might be `http://127.0.0.1:8000/index.html`; for a deployment it might be `https://example.org/tools/atlas/index.html`. Scheme, hostname, port, folder and filename matter. A registration for `localhost` does not cover `127.0.0.1`. Use the existing registered URI when practical. When a registration change is needed, identify the chosen client and exact URI before making a change within the user's authorization. A loopback HTTP origin or HTTPS enables Web Crypto. Opening the HTML from disk is useful only for the signed-out directory where the browser permits external modules.
+For browser PKCE, register the exact URL obtained from `new URL('./index.html', location.href).href` on either app page. For a local server that might be `http://127.0.0.1:8000/index.html`; for a deployment it might be `https://example.org/tools/atlas/index.html`. Scheme, hostname, port, folder and filename matter. A registration for `localhost` does not cover `127.0.0.1`. Use the existing registered URI when practical. When a registration change is needed, identify the chosen client and exact URI before making a change within the user's authorization. A loopback HTTP origin or HTTPS enables Web Crypto. Opening the HTML from disk is useful only for the signed-out directory where the browser permits external modules.
 
 ## Share a same-tab session
 

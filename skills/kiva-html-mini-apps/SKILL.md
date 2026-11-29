@@ -1,6 +1,6 @@
 ---
 name: kiva-html-mini-apps
-description: Build or update standalone HTML mini apps backed by KIVA with no app build step. Use for a single HTML file or sibling pages using Preact, CDN-loaded @kivacore/shadcn Base UI components and @kivacore/bklit charts, KIVA sign-in, live API data, a shared same-tab session or a shared header and footer. Includes the Country Atlas and Capital Cards starters, optional KIVA branding, and browser verification.
+description: Build standalone KIVA HTML mini apps with Preact, CDN-loaded @kivacore/shadcn Base UI components and @kivacore/bklit charts, live API data and shared sessions. Use for single-file or multi-page web apps with no frontend build, or for packaging them as Neutralino macOS apps with external-browser OAuth device authorization.
 ---
 
 # KIVA HTML mini apps
@@ -32,11 +32,13 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory ./my-mini-app
 
 Open `http://127.0.0.1:8000/index.html`. Match the host and port to an existing registered redirect when available. With no client selected, Atlas immediately offers a searchable eight-country sample. The starter API URL points to Live and the public OAuth client ID is intentionally empty.
 
+**Desktop delivery.** For a macOS executable, package either starter with the [Neutralino desktop guide](references/neutralino-desktop.md). It covers the runnable wrapper, external-browser device approval, and the loopback origin to add to the OAuth client's redirect URI list.
+
 ## Adapt and verify
 
 1. Choose the pages, data and interactions the user needs. Use native import maps, plain JavaScript, Preact and the published component subpaths. Preserve the included utility CSS for the components you keep. Use the [runtime and layout guide](references/runtime-and-layout.md) for CDN pins, Base UI dialogs, Bklit charts and adding sibling apps.
-2. Discover the active CLI environment, tenant, available public client and data source. Show the user the eligible clients when they ask to choose. Set the API origin and selected client consistently across pages. Register or verify the exact folder-specific `index.html` callback. Follow the [sign-in and data guide](references/signin-and-data.md) for the CLI commands, PKCE, shared session and API paging.
+2. Discover the active CLI environment, tenant, available public client and data source. Show the user the eligible clients when they ask to choose. Set the API origin and selected client consistently across pages. For web delivery, verify the folder-specific `index.html` callback. Follow the [sign-in and data guide](references/signin-and-data.md) for CLI discovery, browser PKCE, shared sessions and API paging.
 3. Apply the requested visual identity across the page, navigation, chart and account control. For the default treatment or a custom brand, use the [brand guide](references/branding.md).
-4. Test the result in a real browser from the static server. Exercise the user-visible flow, including a direct sign-in from the sibling when delivering a suite. Record whether you verified real tenant data, an isolated OAuth fixture, or the signed-out sample. Use the [browser checks](references/browser-checks.md).
+4. Exercise the delivered app, including sign-in from a sibling page when delivering a suite. Use the [browser checks](references/browser-checks.md) for static hosting and the [desktop checks](references/neutralino-desktop.md#verify-the-packaged-app) for the executable. Record whether you verified live tenant data, an isolated OAuth fixture, or the signed-out sample.
 
-Hand off the relative files or URL, which file to edit, the public configuration still needed and the checks actually run. For a deployed app, give the exact HTTPS redirect to register. For an existing session, open the new page in the same tab.
+Hand off the files or URL, which file to edit, the public configuration still needed and the checks actually run. Give the exact web callback or desktop origin for the selected client. To reuse a session, open sibling pages in the same browser tab or desktop window.

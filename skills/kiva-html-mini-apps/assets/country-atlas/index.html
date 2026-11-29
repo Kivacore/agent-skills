@@ -202,7 +202,9 @@
               h('summary', null, 'Connection settings'),
               h('label', { htmlFor: 'client-id' }, 'Public OAuth client ID'),
               h(Input, { id: 'client-id', required: true, value: id, autoComplete: 'off', onInput: e => setId(e.currentTarget.value) }),
-              h('p', { className: 'details-note' }, 'Registered redirect URL', h('code', null, redirectUri))),
+              h('p', { className: 'details-note' }, AuthManager.usesDeviceAuthorization
+                ? 'Approve sign-in in your default browser.'
+                : ['Registered redirect URL', h('code', null, redirectUri)])),
             error && h('p', { role: 'alert', className: 'notice' }, error),
             h('button', { type: 'submit', className: 'kiva-signin', disabled: pending || !id.trim(), 'aria-busy': pending }, 'Sign in with KIVA'))
           : h('p', { className: 'details-note' }, 'Open this page on localhost or an HTTPS site to sign in.')));

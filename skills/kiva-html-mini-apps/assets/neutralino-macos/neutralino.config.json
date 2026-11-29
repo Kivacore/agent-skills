@@ -1,0 +1,31 @@
+{
+  "applicationId": "app.kiva.countryatlas",
+  "version": "0.1.0",
+  "defaultMode": "window",
+  "port": 48766,
+  "documentRoot": "/resources/",
+  "url": "/index.html",
+  "enableServer": true,
+  "enableNativeAPI": false,
+  "dataLocation": "system",
+  "logging": { "enabled": false },
+  "modes": {
+    "window": {
+      "title": "Country Atlas",
+      "width": 1040,
+      "height": 760,
+      "minWidth": 360,
+      "minHeight": 420,
+      "center": true,
+      "exitProcessOnClose": true,
+      "newWindowPolicy": "browser",
+      "enableInspector": false,
+      "injectGlobals": false
+    }
+  },
+  "cli": {
+    "binaryName": "country-atlas",
+    "binaryVersion": "6.10.0",
+    "resourcesPath": "/resources/"
+  }
+}

@@ -1,0 +1,20 @@
+.device-signin {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(25rem, calc(100% - 2rem));
+  padding: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+}
+.device-signin::backdrop { background: rgb(17 24 39 / 45%); }
+.device-signin h2 { margin: 0; font-size: 1.5rem; line-height: 1.25; }
+.device-signin p { margin: 1rem 0; }
+.device-signin [role="status"] { color: var(--quiet); }
+.device-signin strong { font: 600 1.5rem var(--font-mono); letter-spacing: .1em; }
+.device-signin a { color: var(--link); text-decoration: underline; }
+.device-signin a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }

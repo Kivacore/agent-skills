@@ -20,7 +20,7 @@ npx skills add kivacore/agent-skills
 | :------------------------ | :------------------------------------------------------------------------------------------------ | :-------------------------------------------------- |
 | **KIVA API Dev**       | Integrate with KIVA API using `@kivacore/api-client` and `@kivacore/signin`.                     | [SKILL.md](./skills/kiva-api-dev/SKILL.md)       |
 | **KIVA App Dev React** | Build KIVA React TypeScript applications end-to-end, combining auth, collections, queries, TanStack patterns, and production-grade UI implementation. | [SKILL.md](./skills/kiva-app-dev-react/SKILL.md) |
-| **KIVA HTML Mini Apps** | Build no-build Preact HTML apps with CDN components, KIVA sign-in and API data, shared sessions and layouts, and optional KIVA branding. | [SKILL.md](./skills/kiva-html-mini-apps/SKILL.md) |
+| **KIVA HTML Mini Apps** | Build standalone Preact HTML apps with CDN components, KIVA data, shared sessions and optional KIVA branding. Package them for macOS with Neutralino and external-browser device sign-in. | [SKILL.md](./skills/kiva-html-mini-apps/SKILL.md) |
 | **KIVA API Doctor**    | Post-implementation checklist to catch bugs, performance issues, and code quality problems in KIVA API code. | [SKILL.md](./skills/kiva-api-doctor/SKILL.md)    |
 | **KIVA CLI App**       | Interact with the KIVACORE platform from the terminal using the `kiva` CLI for auth, data records, schema management, and API requests. | [SKILL.md](./skills/kiva-cli-app/SKILL.md)       |
 | **KIVA Data Source Design** | Design, validate, and test a data source (schema, fields, relations, enums, access rules) end-to-end with `kiva studio`. | [SKILL.md](./skills/kiva-data-source-design/SKILL.md) |
