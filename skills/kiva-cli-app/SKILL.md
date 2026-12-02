@@ -34,6 +34,9 @@ Run `kiva <command> --help` for flags. Groups marked **(group)** have their own 
 
 ### ds — data records (CRUD + sub-objects)
 `get` (data source metadata) · `list` (query records) · `create` · `update` · `delete` · `comments` (group: record comments) · `files` (group: record file attachments, incl. `upload`)
+- **`list` flags are the API's query parameters** of the same name (`--columns`, `--calculations`, `--filters`, `--orderBy`, `--limit`, `--offset`, `--fullCount`, `--expand`, …). There is no `groupBy`: a grouped read is `--columns` plus `--calculations`, one row per group:
+  `kiva ds list crm lead --columns lead_status --calculations '[{"func":"count","field":"id","name":"leads"}]' --expand lead_status`
+  `--calculations` without `--columns` returns one grand-total row. For a page of records, pass `--limit`, `--offset` and `--fullCount`; the total is in `meta.total`.
 
 ### dsql — logical SQL querying
 `query` (read-only SELECT over `appSlug.dataSourceSlug`) · `ask` (NL → query → run) · `generate` (NL → query, no run) · `schema` (group: schema discovery; `schema data-source <appSlug> <dsSlug>` includes enum option ids and labels, `schema app` / `schema data-sources` do with `--expand-enums`). See **kiva-dsql-query-design**.
@@ -79,6 +82,8 @@ Sub-resource groups (each list/get/create/update/delete): `models` · `tools` ·
 
 ### discover — tenant OpenAPI discovery
 `api` (download spec) · `namespaces` · `path` · `endpoint` · `entity` · `search`
+- `endpoint` writes out the parameters and schemas the operation points to with `$ref`, so each query parameter comes with its description and schema.
+- `search` also matches the shared query and header parameters by name or description: `kiva discover search calculations,groupBy` lists `calculations` and shows that no `groupBy` parameter exists.
 
 ### curl — raw API
 `kiva curl <path> [-X <method>] [-d <body>] [-G] [-H <header>]` — authenticated request to any KIVA API path.

@@ -20,7 +20,7 @@
 - Account management (`account`): tenant brand CRUD (`account brands`) — visual identity, typography, voice, and content guidelines (`tenant_brand`), including website-scrape import; current-user profile get/update (`account user-profile`, `/users/me`); and the tenant's regional/formatting preferences get/update (`account tenant-preferences`, `tenant_pref`, tenant-admin only)
 - Agent runtime & dev tooling: the Kiva Work Agent and Kiva Coding Agent (`work`/`code`), agent bridge server (`server`), browser automation (`browser`), repo knowledge graph (`knowledge`), project plan graph (`project-plan`), and release management (`release`)
 - Self-maintenance: `kiva update` installs the latest CLI (interactive terminals are required to update before running commands), and `kiva agent-skills status|install|update` manages the per-folder install of these skills
-- Multi-account, multi-tenant session management; named environments (not `API_BASE_URL`); OpenAPI discovery with caching and fallback generation; interactive TUI mode
+- Multi-account, multi-tenant session management; named environments (not `API_BASE_URL`); OpenAPI discovery with caching and fallback generation (endpoints come with their `$ref` parameters and schemas written out; search covers query parameters); interactive TUI mode
 
 For the full CLI command index, see the **kiva-cli-app** skill (and `kiva <cmd> --help` for flags).
 
