@@ -73,6 +73,19 @@ order by t.created_on desc
 limit 50
 ```
 
+### Join a simple data source's reference (a `text` column)
+
+A custom field of a simple data source reads as `text` (its schema line says `text references …`), while ids are `uuid`. Cast the id side to text; leave the reference as it is.
+
+```sql
+select n.id, n.subject, c.name as client_name, u.name as owner_name
+from crm.note n
+left join crm.client c on c.id::text = n.client
+left join tenant.user u on u.id::text = n.owner
+where n.status in (select e.id::text from tenant.enum e where e.name = 'Open')
+limit 50
+```
+
 ### Same source joined twice (use explicit aliases)
 
 ```sql
@@ -264,4 +277,6 @@ After writing a query, confirm:
 | `Function not supported: md5` | Unsupported Postgres function | Check the approved function list |
 | `Query result exceeds max rows` | Result > 1000 rows | Add a LIMIT or aggregate |
 | `ambiguous bare *` | `SELECT *` with multiple joined sources | Use `alias.*` or list columns |
+| `operator does not exist: uuid = text` (or `text = uuid`) | A `text` reference of a simple data source compared with a `uuid` id | Cast the id side: `u.id::text = n.owner`; never `n.owner::uuid` |
+| `canceling statement due to statement timeout` | The query ran longer than 15 seconds | Narrow it with filters, aggregate in SQL, join on reference columns |
 | Schema returns empty `schema` string | Data source exists but is not DSQL-queryable | Use only queryable (non-external) sources |

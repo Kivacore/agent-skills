@@ -84,6 +84,7 @@ Also:
 | User-written smaller limit | preserved |
 | `LIMIT ALL` | subject to the hard cap |
 | Query text max length | 100,000 characters |
+| Statement timeout | 15 seconds |
 
 ---
 
@@ -101,7 +102,7 @@ left join tenant.user u on u.id = t.record_owner
 
 ### `tenant.enum`
 
-Logical enum table. Join on the enum field's id value.
+Logical enum table. Join on the enum field's id value. On a simple data source the enum field reads as `text`, so compare it as `e.id::text = n.status` (see the column types in the schema).
 
 ```sql
 select t.id, e.name as status_label, e.color

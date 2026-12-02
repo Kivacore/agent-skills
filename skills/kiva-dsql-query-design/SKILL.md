@@ -116,6 +116,8 @@ kiva dsql ask "..." --agentId <custom-agent-id>
 - **No physical tables, no schema-qualified functions.** `select * from public.tenant_user` or `select pg_catalog.now()` — both rejected. Use `tenant.user` for users and the approved function list.
 - **Tenant pseudo-functions** (`tenant.current_user_id()`, `tenant.user_in_current_teams(userId)`, etc.) are the only way to filter by current session identity securely. Don't substitute hard-coded UUIDs for them.
 - **`tenant.user` and `tenant.enum`** are system sources for resolving user names/emails and enum labels/colors. Join on `u.id` and `e.id` respectively.
+- **Read a reference column's type in the schema before comparing it.** Record ids (`id`) are `uuid`. A reference shown as `uuid references …` compares to an id as it is: `u.id = t.record_owner`. A reference shown as `text references …` (a custom field of a simple data source, read out of its JSON) compares as text, so cast the id side: `u.id::text = n.owner`. Don't cast a column that is already `uuid` to text, and don't cast a `text` reference to uuid (`n.owner::uuid`): one stored value that is not a uuid fails the whole query.
+- **Queries time out after 15 seconds.** Filter and aggregate in SQL, and join on the reference columns the schema hints at, rather than comparing computed expressions.
 - **Inherited base fields**: `base.task` and `base.event` expose `base.activity` fields (e.g. `record_owner`, `created_on`) — query them directly on the child source.
 - **Row limit**: default 100 if no `LIMIT` clause; hard cap 1000. A user-written smaller limit is preserved. `LIMIT ALL` does not bypass the cap.
 - **Schema first**: never guess field slugs — fetch the schema and read the DDL. Wrong field slugs return a DSQL error.
