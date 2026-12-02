@@ -90,6 +90,8 @@ Then run it:
 cd ./my-crm && pnpm install && pnpm run dev
 ```
 
+Local app setup writes the client’s ordinary scopes to `VITE_OAUTH2_SCOPES`. The sandbox CLI requests `Architect.ReadWrite.All` separately for developer operations.
+
 The command writes `.env` and clones for you, but **cannot change your shell's directory** — `cd` into the printed path yourself. It refuses to clone into a non-empty directory.
 
 ## Find template apps to remix

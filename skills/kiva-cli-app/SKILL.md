@@ -30,6 +30,8 @@ Run `kiva <command> --help` for flags. Groups marked **(group)** have their own 
 `login` · `logout` · `who` · `tenant` · `set-tokens` · `sso-session` · `github` · `sandbox` · `git-credential` · `accounts` (group) · `tenants` (group)
 
 ### apps — apps & app-scoped resources
+Local app setup writes the client’s ordinary scopes to `VITE_OAUTH2_SCOPES`. The sandbox CLI requests `Architect.ReadWrite.All` separately for developer operations.
+
 `create` (requires `--slug`) · `clone` · `templates` · `check-slug` (app creation + local-dev bootstrap — see **kiva-create-app**) · `list` (each of the tenant's own apps carries its assigned API client under `api_client`: `client_id`, `authorized_redirect_uris`, `authorized_scopes`) · `list-api-clients` (read-only: every API/OAuth2 client of the tenant with redirect URIs, scopes, its API app and assigned apps; `--appSlug` narrows to one app) · `update` · `delete` · `restore` · `permanent-delete` · `set-agent-context` · `actions` (group: action CRUD + run) · `ai-tools` (group: app-scoped AI tool CRUD — see **kiva-app-ai-tools**)
 
 ### ds — data records (CRUD + sub-objects)
