@@ -14,6 +14,13 @@ People connect their own Microsoft 365 or Google account on their KIVA profile p
 
 Recipes for each provider are in [references/microsoft-graph.md](references/microsoft-graph.md) and [references/google-workspace.md](references/google-workspace.md). Read the one you need before your first request.
 
+**With a canvas, you draft mail and the person sends it.** If you have the `canvas` command (Kiva Agent on kiva.sh), that rule wins over the sending steps in this skill and its references:
+
+- Never send, reply to or forward mail yourself, even after the person approves. Read the mail you need here, then draft the message on the canvas with `canvas new email`, or answer an email shown there with `canvas email_thread reply`. The person checks it and sends it from the canvas. Read kiva-canvas-outbox.
+- To show the person an email or a thread, pipe what you read here to `canvas new email_thread`, rather than copying it into a document or the conversation. Read kiva-canvas-inbox.
+
+Without a canvas, this skill applies as written.
+
 ## 1. Check the connection
 
 ```bash
@@ -127,7 +134,7 @@ Show times to the person in their time zone, with the date when it is not today.
 
 Reading is always fine. These change something or reach other people, so first say exactly what will happen and wait for a yes:
 
-- Sending, replying, forwarding, deleting or moving mail.
+- Sending, replying, forwarding, deleting or moving mail. With a canvas you do not send, reply or forward at all: see the top of this skill.
 - Creating, changing or cancelling an event, and accepting or declining an invitation. Invitations, updates, cancellations and responses email the attendees and the organizer.
 - Posting a chat message.
 - Creating, changing, sharing or deleting a file.
