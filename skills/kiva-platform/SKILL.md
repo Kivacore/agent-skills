@@ -36,6 +36,7 @@ This skill holds the *concepts*. For doing the work, use the dedicated skill:
 | Design a data source's record create/edit/view form (grid, sections, conditional rules) | **kiva-dynamic-form-design** |
 | Configure tenant ACL (roles, hierarchy units, role rules) | **kiva-acl-design** |
 | Discover & call third-party integrations/connectors (`kiva connect`) | **kiva-integrations-and-connectors** |
+| Read or act on the user's own mail, calendar, files and chats (Microsoft 365, Google Workspace) | **kiva-microsoft-google-workspace** |
 | Query/CRUD data, write filters/formulas, build query payloads | **kiva-api-dev** |
 | Write DSQL (logical SQL) queries, or natural-language `dsql ask` | **kiva-dsql-query-design** |
 | Drive everything from the terminal (auth, ds, studio, automation, agent, …) | **kiva-cli-app** |
@@ -66,7 +67,7 @@ OAuth2 flows (PKCE, Client Credentials, Device Code), scope-based permissions, t
 ### Integrations & Events
 
 Connector framework for HTTP and SQL providers, webhook/event management, connector discovery, collaborative document editing, in-app messaging, notifications, and email. Concept overview: [references/integrations-and-events.md](references/integrations-and-events.md).
-→ Discover & use connectors (`kiva connect`): **kiva-integrations-and-connectors**. Webhook/messaging CLI: **kiva-cli-app**.
+→ Discover & use connectors (`kiva connect`): **kiva-integrations-and-connectors**. The user's own Microsoft 365 and Google Workspace accounts (mail, calendar, files, chats): **kiva-microsoft-google-workspace**. Webhook/messaging CLI: **kiva-cli-app**.
 
 ### Platform Services
 

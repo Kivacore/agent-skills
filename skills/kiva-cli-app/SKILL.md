@@ -80,7 +80,7 @@ Sub-resource groups (each list/get/create/update/delete): `models` · `tools` ·
 
 ### connect — connectors & actions
 `list-connectors` · `get-connector` · `list-connections` · `get-action` · `run-action` · `curl` (request through a connector's provider auth)
-→ Usage how-to: **kiva-integrations-and-connectors**.
+→ Usage how-to: **kiva-integrations-and-connectors**. The user's own Microsoft 365 and Google accounts (`connect curl microsoft` / `google`): **kiva-microsoft-google-workspace**.
 
 ### discover — tenant OpenAPI discovery
 `api` (download spec) · `namespaces` · `path` · `endpoint` · `entity` · `search`
