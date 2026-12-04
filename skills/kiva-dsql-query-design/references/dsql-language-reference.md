@@ -102,7 +102,7 @@ left join tenant.user u on u.id = t.record_owner
 
 ### `tenant.enum`
 
-Logical enum table. Join on the enum field's id value. On a simple data source the enum field reads as `text`, so compare it as `e.id::text = n.status` (see the column types in the schema).
+Logical enum table. Join on the enum field's id value. On a simple data source the enum field reads as `text`, which DSQL casts where it meets the id, so `e.id = n.status` works there too.
 
 ```sql
 select t.id, e.name as status_label, e.color
