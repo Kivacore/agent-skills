@@ -116,13 +116,27 @@ kiva dsql ask "..." --agentId <custom-agent-id>
 - **No physical tables, no schema-qualified functions.** `select * from public.tenant_user` or `select pg_catalog.now()` — both rejected. Use `tenant.user` for users and the approved function list.
 - **Tenant pseudo-functions** (`tenant.current_user_id()`, `tenant.user_in_current_teams(userId)`, etc.) are the only way to filter by current session identity securely. Don't substitute hard-coded UUIDs for them.
 - **`tenant.user` and `tenant.enum`** are system sources for resolving user names/emails and enum labels/colors. Join on `u.id` and `e.id` respectively.
-- **Compare references to ids as they are, without casts.** Record ids (`id`) are `uuid`. A reference shown as `uuid references …` is a uuid: `u.id = t.record_owner`. A reference shown as `text references …` (a custom field of a simple data source, read out of its JSON) is a uuid kept as text, and DSQL casts it where it meets an id in `=`, `<>`, `in (...)`, `in (select ...)` or `coalesce`: `u.id = n.owner`. Don't cast it yourself to uuid (`n.owner::uuid`): one stored value that is not a uuid fails the whole query, while DSQL's own cast reads it as null. (`u.id::text = n.owner` also still works.)
-- **Queries time out after 15 seconds.** Filter and aggregate in SQL, and join on the reference columns the schema hints at, rather than comparing computed expressions. For a per-row total or check (stock per product, lines per order, `exists`/`not exists`), don't write a subquery that refers to the outer row: it reads the whole inner source again for every row. Aggregate the inner source once with `group by` in a CTE and `left join` it (see "Per-row totals" in query-patterns.md).
+- **Compare references to ids as they are, without casts.** Record ids (`id`) are `uuid`. A reference shown as `uuid references …` is a uuid: `u.id = t.record_owner`. A reference shown as `text references …` (a custom field of a simple data source, read out of its JSON) is a uuid kept as text, and DSQL casts it where it meets an id in `=`, `<>`, `in (...)`, `in (select ...)` or `coalesce`: `u.id = n.owner`. Don't cast either side yourself: `n.owner::uuid` fails the whole query on one stored value that is not a uuid (DSQL's own cast reads it as null), and `u.id::text = n.owner` stops the id lookup from using its index.
+- **Queries time out after 8 seconds.** Write them the fast way from the start; see [Query performance](#query-performance).
 - **Inherited base fields**: `base.task` and `base.event` expose `base.activity` fields (e.g. `record_owner`, `created_on`) — query them directly on the child source.
 - **Row limit**: default 100 if no `LIMIT` clause; hard cap 1000. A user-written smaller limit is preserved. `LIMIT ALL` does not bypass the cap.
 - **Schema first**: never guess field slugs — fetch the schema and read the DDL. Wrong field slugs return a DSQL error.
 - **`kiva dsql ask`** is the one-liner path: natural language → AI-generate → run → results. Use it when handwriting SQL is unnecessary.
 - **CLI-only — do not use in frontend pages.** The underlying endpoint is not documented in Swagger and is not intended for use in implemented React/frontend application code. All DSQL queries must go through the `kiva dsql` CLI commands.
+
+---
+
+## Query performance
+
+Write queries the fast way from the start. The patterns, with examples, are under "Performance patterns" in [references/query-patterns.md](references/query-patterns.md):
+
+- **Aggregate once, then join.** No subquery that refers to the outer row (a per-row total, count or `exists` in `select`); group the inner source in a CTE and `left join` it.
+- **Narrow first, read wide columns last.** With `order by … limit`, pick the ids in a CTE, then join back for the columns to show.
+- **Read only the custom fields you need.** Each custom field read decompresses the whole record; avoid `t.*` on custom sources.
+- **Keep the column side bare** in filters and joins: a date range instead of `date_trunc(…, t.created_on) = …`, no casts or functions around the column.
+- **Narrow before text search.** `ilike '%x%'` and `lower(t.field) = …` read every row.
+
+Don't measure every query. Prefix the run you make anyway with `time` (`time kiva dsql query "…"`). Only when it takes more than 5 seconds, or times out, rewrite it with the patterns above and run it again, at most twice. Keep the faster form and reuse it for similar queries in the rest of the session without measuring again. If it is still slow after two tries, tell the user what makes it slow (the amount of data, very large records) instead of trying more variants.
 
 ---
 

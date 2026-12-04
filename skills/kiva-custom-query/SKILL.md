@@ -38,6 +38,11 @@ Follow in order.
    ```
    Only save a query once the raw DSQL returns what you expect.
 
+   A saved query runs again and again (AI chats, automations, every page), each time under the 8-second DSQL
+   limit. This unfiltered run is its slowest case (absent filters compile to `1=1`), so make it with `time`
+   (`time kiva dsql query "…"`). If it takes more than 5 seconds, apply the performance patterns of
+   **kiva-dsql-query-design** (at most two rewrites) before saving; otherwise save it as it is.
+
 3. **Parameterize it.** Replace hard-coded predicates with `{{filter}}` bindings
    and decide the output `fields`. Absent filters compile to `1=1`, so one body
    serves any subset of parameters:
@@ -73,6 +78,10 @@ Follow in order.
    ```
    Each run rule's `field` is what `{{filter FILTERS.<field> ...}}` reads. Result
    is `{ data: rows, meta: { count, compiledQuery } }`.
+
+   **Paging:** each run with `--offset` reruns the whole query and drops the skipped rows, so deep pages get
+   slower. To read everything (an export), order by a stable key such as `created_on` and pass the last row's
+   value as a filter for the next page instead of a growing offset.
 
 6. **Iterate & manage.** `get-custom-query` to inspect, `update-custom-query` to
    change the body/fields/filters, `list-custom-query` to find ids,

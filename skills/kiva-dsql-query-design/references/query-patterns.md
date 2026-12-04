@@ -183,6 +183,29 @@ order by task_count desc
 limit 25
 ```
 
+### Multi-CTE: top assignees this month
+
+```sql
+with recent as (
+  select t.record_owner, count(t.id) as completed
+  from base.task t
+  where t.status_slug = 'done'
+    and t.updated_on >= date_trunc('month', now())
+  group by t.record_owner
+)
+select u.name, r.completed
+from recent r
+left join tenant.user u on u.id = r.record_owner
+order by r.completed desc
+limit 10
+```
+
+---
+
+## Performance patterns
+
+Queries time out after 8 seconds. Custom fields of simple data sources are read out of each record's JSON, and every read decompresses the whole record, so on sources with large records (long text, big JSON fields) the number of rows times fields read decides the speed. System columns (`id`, `name`, `created_on`, `last_modified_on`, `record_owner`) are cheap.
+
 ### Per-row totals: aggregate once, then join
 
 A subquery that refers to the outer row (a correlated subquery) runs once for every outer row, and reference fields have no index, so each run reads the whole inner source again. With 20k products and 4k ledger entries that is 80M row reads, and the query times out. Aggregate the inner source once with `group by`, then `left join` the result. Use the joined column in both `select` and `where` instead of repeating the subquery.
@@ -207,24 +230,46 @@ where coalesce(s.stock, 0) > 0
 limit 50
 ```
 
-The same applies to `exists` / `not exists` per row and to `count(*) filter (where not exists (...))`: group the inner source once by the reference (e.g. `select v.product, bool_or(v.attribute = 'color') as has_color ... group by v.product`), join it, and test the joined column.
+The same applies to `exists` / `not exists` written inside `select`, `case`, `count(*) filter (where ...)` or an `or`: there it runs once per row. Group the inner source once by the reference (e.g. `select v.product, count(*) filter (where v.attribute = 'color') as color_count ... group by v.product`), join it, and test the joined column. A plain `where ... and exists (...)` is fine: Postgres turns it into a join.
 
-### Multi-CTE: top assignees this month
+### Narrow first, read wide columns last
+
+With `order by … limit`, Postgres computes every selected column for every row before it sorts and cuts. Pick the ids in a CTE, then join back for the columns to show, so they are read only for the rows returned. On 1,000 large records this took a 6-field list from 1.06s to 0.04s (sorted by `created_on`) and to 0.19s (sorted by a custom field).
 
 ```sql
-with recent as (
-  select t.record_owner, count(t.id) as completed
-  from base.task t
-  where t.status_slug = 'done'
-    and t.updated_on >= date_trunc('month', now())
-  group by t.record_owner
+with page as (
+  select q.id, q.created_on
+  from sales.quote_line q
+  where q.status = 'Open'
+  order by q.created_on desc
+  limit 50
 )
-select u.name, r.completed
-from recent r
-left join tenant.user u on u.id = r.record_owner
-order by r.completed desc
-limit 10
+select w.id, w.product, w.quantity, w.unit_price, w.discount, w.total
+from page
+join sales.quote_line w on w.id = page.id
+order by page.created_on desc
 ```
+
+### Read only the custom fields you need
+
+List the columns you use instead of `t.*`, and don't read the same field in several expressions when one will do (compute it once in a CTE). This matters most on sources with long text or JSON fields.
+
+### Keep the column side bare
+
+Filters and joins on a bare column can use an index (record ids always have one); a function or cast around the column cannot, and is evaluated for every row.
+
+```sql
+-- slow
+where date_trunc('month', t.created_on) = '2026-06-01'
+join base.project p on p.id::text = t.project
+-- fast
+where t.created_on >= '2026-06-01' and t.created_on < '2026-07-01'
+join base.project p on p.id = t.project
+```
+
+### Narrow before text search
+
+`ilike '%x%'` and `lower(t.field) = …` read every row of the source. On large sources, combine them with a cheaper filter (a date range, a status, an owner) so fewer rows are tested.
 
 ---
 
@@ -288,7 +333,9 @@ After writing a query, confirm:
 - [ ] Only approved PostgreSQL functions used (no schema-qualified calls)
 - [ ] `tenant.*` pseudo-functions used for session-identity filters
 - [ ] LIMIT is set (or the default 100 is acceptable)
-- [ ] No subquery per outer row for totals or `exists` checks — aggregate once in a CTE and join
+- [ ] No subquery per outer row for totals or `exists` checks in `select` — aggregate once in a CTE and join
+- [ ] Only the needed columns are selected; with `order by … limit` over wide rows, ids are picked first
+- [ ] No function or cast around the column side of a filter or join
 - [ ] Schema was inspected — field slugs verified
 
 ---
@@ -304,6 +351,6 @@ After writing a query, confirm:
 | `Function not supported: md5` | Unsupported Postgres function | Check the approved function list |
 | `Query result exceeds max rows` | Result > 1000 rows | Add a LIMIT or aggregate |
 | `ambiguous bare *` | `SELECT *` with multiple joined sources | Use `alias.*` or list columns |
-| `operator does not exist: uuid = text` (or `text = uuid`) | A `text` value DSQL cannot tell is a reference (a computed expression, a CTE column cast to text) compared with a `uuid` id | Compare the reference column itself (`u.id = n.owner`), or cast the id side: `u.id::text = x.owner_text`; never `n.owner::uuid` |
-| `canceling statement due to statement timeout` | The query ran longer than 15 seconds | Narrow it with filters, aggregate in SQL, join on reference columns; replace subqueries that refer to the outer row with a grouped CTE and a `left join` |
+| `operator does not exist: uuid = text` (or `text = uuid`) | A `text` value DSQL cannot tell is a reference (a computed expression, a CTE column cast to text) compared with a `uuid` id | Compare the reference column itself (`u.id = n.owner`), or cast the id side: `u.id::text = x.owner_text` (slower: the id index is not used); never `n.owner::uuid` |
+| `canceling statement due to statement timeout` | The query ran longer than 8 seconds | Apply the performance patterns above: aggregate once and join, narrow first, read fewer fields, keep the column side bare |
 | Schema returns empty `schema` string | Data source exists but is not DSQL-queryable | Use only queryable (non-external) sources |

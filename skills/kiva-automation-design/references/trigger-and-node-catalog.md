@@ -102,6 +102,8 @@ The `code` you put in an `execute-script` node runs in a locked-down JS sandbox 
 
 **Prefer `api.query` for reads.** One DSQL round-trip can filter/join/aggregate across data sources, versus many `api.ds.list` calls plus JS glue. Reach for `api.ds.*` when you need to write (create/update/delete) or fetch a single record by id. For DSQL syntax (functions, table naming, row limits, rejection rules) see the **kiva-dsql-query-design** skill.
 
+**Don't query per record.** `api.query` inside a loop runs a full DSQL query (8-second limit each) once per item: run one query for all of them instead (`where x.project in (…)` with `group by x.project`) and match the rows in JS. A record trigger runs its `custom-query` / `api.query` once for every triggering record, so filter that query to the record (bind its id) rather than recomputing over the whole source each time.
+
 Example — from a `record`-created trigger on `crm.projects`, roll up the project's open tasks with DSQL and write the count back:
 
 ```javascript

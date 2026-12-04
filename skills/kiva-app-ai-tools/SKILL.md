@@ -23,7 +23,7 @@ All commands need an authenticated CLI session (`kiva auth who` to verify). The 
 | `--type` | Use when | Executes | Author config |
 | --- | --- | --- | --- |
 | `data_source_query` | Read/list records from **one** data source; the LLM only supplies filter values | Server, RLS-enforced | data source id + fixed columns/limit/formulas + a filter template with `{{param}}` bindings → [data-source-query-tool.md](references/data-source-query-tool.md) |
-| `custom_query` | Read across joins/aggregations needing hand-written **read-only** SELECT SQL | Server, read-only txn, RLS | a Handlebars-templated SQL string → [custom-query-tool.md](references/custom-query-tool.md) |
+| `custom_query` | Read across joins/aggregations needing a hand-written **read-only** DSQL `SELECT` | Server, read-only, access rules applied | a Handlebars-templated DSQL string (`dsql_query`) → [custom-query-tool.md](references/custom-query-tool.md) |
 | `secure_exec` | Multi-step logic, calling the KIVA REST API (incl. writes), transforming/compacting results | Server sandbox (10s, no FS/env, KIVA-API-only network) | a JavaScript body → [secure-exec-tool.md](references/secure-exec-tool.md) |
 | `client_side` | The action must run in the **user's browser/app** (UI navigation, local selection, host APIs) | Client/frontend | input/output schema only; the host app implements the handler → [client-side-tool.md](references/client-side-tool.md) |
 
