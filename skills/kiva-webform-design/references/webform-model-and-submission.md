@@ -33,14 +33,14 @@ Use `--data` or `--from-file` for the settings below. The dedicated CLI flags ov
 
 `formId` in a public address is the webhook's short ID. The API also returns environment-configured `form_url` and `form_sandbox_url` values. Use the Studio link when distributing the current hosted page.
 
-The readable workspace address requires an active form. The generic id/token route can still serve and accept submissions for drafts and inactive forms, subject to access settings and submission checks. Use a test form for end-to-end preview submissions. Invite-only forms use recipient links and reject the ordinary public endpoints.
+The readable workspace address requires an active form. The generic id/token route can still serve and accept submissions for drafts and inactive forms, subject to access settings and submission checks. Use a test form for end-to-end preview submissions. Invite-only forms (`options.access: "invite"` with `options.invitationEmailField` naming an email field) use recipient links and reject the ordinary public endpoints.
 
 ## Browser submission
 
 1. The public GET returns `captcha` with the provider and site key. The hosted and embedded form render the challenge from this config.
 2. Submit JSON with the answer object under `data` and the solved token as top-level `captchaToken`. The API accepts legacy `turnstileToken` as an alias. A non-empty generic public submission requires a valid token. If the webhook has allowed origins, the request must also come from an allowed origin.
 3. The API queues the submission in `tenant_webhook_data` and returns `201` with `{ id, created_at }`. Missing, null, or empty-object `data` is a verification ping returning `{ ok: true }` without queuing a record.
-4. The queue writes the answers to the bound data source by slug or to the tenant's `webform_record` table. Verify the result separately from the POST response. Read unbound responses in the Studio Submissions view or with `GET /v1/webforms/<webformId>/items`.
+4. The queue writes the answers to the bound data source or to the tenant's `webform_record` table. For a bound form, each answer goes to the column named by its schema child's `sourceFieldId`, or to the column whose slug matches the answer slug when the child has none. An answer that maps to no writable column, or to a column another answer already uses, fails the queued record. See [schema child rules](webform-design-schema.md#32-child). Verify the result separately from the POST response. Read unbound responses in the Studio Submissions view or with `GET /v1/webforms/<webformId>/items`.
 
 Calendar booking forms follow the separate booking contract and are outside this generic intake workflow.
 

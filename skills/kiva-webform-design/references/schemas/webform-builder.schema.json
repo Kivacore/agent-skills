@@ -76,6 +76,11 @@
         "field": {
           "$ref": "#/$defs/field"
         },
+        "sourceFieldId": {
+          "description": "Bound forms only: ID of the destination data-source column that receives this answer. When no child carries it, answers map to columns by matching field.slug.",
+          "type": "string",
+          "minLength": 1
+        },
         "enumOptions": {
           "type": "array",
           "items": {

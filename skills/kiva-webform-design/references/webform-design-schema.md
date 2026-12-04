@@ -4,7 +4,8 @@ This document specifies the JSON produced by the project-owned form designer in
 `apps/webforms/src/components/webform-builder/` and the related contracts derived from it.
 It describes the project-owned Webforms Studio and embed.
 
-Machine-readable companion files:
+Machine-readable companion files. The four schemas are also served at their `$id` URLs,
+`https://webforms.kiva.app/schemas/<name>.schema.json`, so a validator can fetch them by `$id`:
 
 - [`schemas/webform-builder.schema.json`](schemas/webform-builder.schema.json) — persisted `schema`
 - [`schemas/webform-options.schema.json`](schemas/webform-options.schema.json) — persisted `options`
@@ -134,6 +135,7 @@ interface WebformBuilderSchema {
 interface WebformSchemaChild {
   type: string;
   field: IField;
+  sourceFieldId?: string;
   enumOptions?: EnumOption[];
   layout: {
     colSpan: 1 | 2;
@@ -147,6 +149,7 @@ interface WebformSchemaChild {
 |---|---:|---|
 | `type` | yes | Palette/component renderer key; normally equal to `field.type` |
 | `field` | yes | Field identity, label, submission slug, type, validation, and settings |
+| `sourceFieldId` | no | Bound forms only: ID of the destination column chosen in Studio's **Connected columns** panel; omitted until a column is chosen |
 | `enumOptions` | no | Choice values; omitted when absent or empty |
 | `layout` | yes | Per-field placement; `colSpan` and `rowSpan` are always serialized |
 | `layout.stepId` | no | Wizard assignment; omitted when the builder value is null/empty |
@@ -158,7 +161,13 @@ Semantic requirements:
 3. `field.id`, step IDs, option IDs, and grid-row IDs should be stable and unique in their own scopes.
 4. Enum/grid values are submitted by `id`, never by label.
 5. A wizard `layout.stepId` should reference one of `options.classicGrid.steps[].id`. A missing value falls back to the first step at runtime.
-6. `colSpan: 2` is clamped to the active grid width by the embed. `rowSpan` is used by the in-app renderer, but the current embed parser records it without applying a row-span style.
+6. For a bound form, every answered question except Section and internal fields must map to its own
+   writable destination column (not read-only, not `tenant_webform_id`, not shared with another
+   question). A child with `sourceFieldId` maps to the column with that ID; without one it maps to
+   the column whose slug equals `field.slug`. The queue rejects a submission it cannot map, and Studio
+   refuses to activate a bound form until every question has a column. When no child carries
+   `sourceFieldId`, a server submission may also include extra keys that are writable column slugs.
+7. `colSpan: 2` is clamped to the active grid width by the embed. `rowSpan` is used by the in-app renderer, but the current embed parser records it without applying a row-span style.
 
 ### 3.3 Load and round-trip behavior
 
@@ -168,7 +177,7 @@ string. Important behavior:
 - A missing/empty `field.id` is replaced with a new UUID before the next save.
 - Missing layout spans become `1`.
 - Missing `stepId` becomes the first normalized step in builder state.
-- The complete `field` object and `enumOptions` are retained.
+- The complete `field` object, `enumOptions`, and `sourceFieldId` are retained.
 - Unknown child-level properties, `child.options`, unknown root properties, and builder-only
   `customProps` are not emitted by `schemaFromBuilderState()`.
 - Standalone platform children such as `KvButton` and `FieldTurnstile` are recognized by runtime
@@ -486,6 +495,8 @@ normally discard the other variant's copy/settings.
 | `conversationalFlow.submitLabel` | string | `Submit` |
 | `conversationalFlow.successMessage` | string | Default receipt message |
 | `conversationalFlow.errorMessage` | string | Optional embed-only extension |
+| `access` | `public \| invite` | Missing means `public`. Set from Studio's **Access** card; ordinary studio and API option saves that omit it keep the stored value. `invite` is refused for booking pages |
+| `invitationEmailField` | string | Slug of a non-internal `field-email` child; required when `access` is `invite`. Invitations are matched against this answer |
 | `archived` | boolean | Legacy options fallback. Current admin requests use the top-level `archived` property |
 
 `WebformBuilderOptions` permits unknown properties. Normalization shallow-merges the root and
@@ -661,7 +672,8 @@ Before accepting or importing a design:
 4. Verify `child.type === child.field.type`.
 5. Verify every wizard `stepId` references an existing step.
 6. Do not mark Section required.
-7. Keep data-source-bound field slugs aligned with the destination data-source field slugs.
+7. For a bound form, map every answered question to its own writable destination column, by
+   `sourceFieldId` (column ID) or by a `field.slug` equal to the column slug.
 8. Treat `enumOptions[].id` and grid row IDs as persisted data keys; changing them changes the
    meaning of existing submissions.
 9. Let the Core admin API derive the persisted `json_schema`. Use the Studio-derived schema for
@@ -680,10 +692,14 @@ The contract was traced from:
 - `apps/webforms/src/components/webform-builder/properties/*`
 - `apps/webforms/src/lib/webforms-builder.ts`
 - `apps/webforms/src/lib/webform-json-schema.ts`
+- `apps/webforms/src/pages/forms/connected-field-mapping.ts`
+- `apps/webforms/src/lib/invitation-settings.ts`
 - `apps/webforms/src/lib/webforms-public.ts`
 - `apps/webforms/src/components/webforms/webform-custom-field.tsx`
 - `packages/webform-runtime/src/index.ts`
 - `packages/embed/src/webform-app.tsx`
-- `packages/ui/src/components/form-fields/types/index.ts`
+- `packages/kiva-ui/src/components/kiva/form-fields/types/index.ts`
 - Core `apps/api/src/webform/jsonSchema.ts` and `jsonSchemaLoader.ts`
 - Core `apps/api/src/dev/app/webform.service.ts`
+- Core `apps/api/src/webform/invitation-settings.ts`
+- Core `libs/shared/src/edge/queue-webhook/connectedAnswers.ts`

@@ -6,6 +6,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "sync:webform-spec": "node scripts/sync-webform-spec.mjs",
+    "check:webform-spec": "node scripts/sync-webform-spec.mjs --check",
     "prepare": "husky"
   },
   "repository": {

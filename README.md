@@ -50,6 +50,10 @@ Each skill directory is organized as follows:
 - `SKILL.md`: The primary instruction file and entry point for the AI agent.
 - `references/`: Detailed guides for specific topics like query syntax, authentication flows, and component patterns.
 
+### Copied references
+
+`skills/kiva-webform-design/references/webform-design-schema.md`, `schemas/` and `examples/` are copied from `apps/webforms/specification` in [kiva-app-webforms](https://github.com/kiva-apps/kiva-app-webforms). Edit them there, then run `npm run sync:webform-spec` here (it expects the checkout at `../kiva-app-webforms`, or set `WEBFORMS_REPO`). `npm run check:webform-spec` fails when the copies are out of date.
+
 ## Usage for AI Agents
 
 When tasked with work related to KIVA, AI agents should:

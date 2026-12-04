@@ -9,7 +9,7 @@ Design a generic KIVA webform in Webforms Studio or with `kiva studio`. A comple
 
 ## Workflow
 
-1. **Confirm the destination.** For a bound form, identify the app and data source and list its fields. Each answer slug must match the destination field slug. For an unbound form, choose stable slugs and review responses in Studio's per-form Submissions view.
+1. **Confirm the destination.** For a bound form, identify the app and data source and list its fields. Map every question except Sections and internal fields to its own writable column: set the child's `sourceFieldId` to the column ID, or give the question the column's slug. Studio won't activate a bound form with an unmapped question, and the queue rejects answers it can't map. For an unbound form, choose stable slugs and review responses in Studio's per-form Submissions view.
 
    ```bash
    kiva auth who --json
@@ -27,12 +27,12 @@ Design a generic KIVA webform in Webforms Studio or with `kiva studio`. A comple
 Use the [Webforms builder specification](references/webform-design-schema.md) when authoring Studio-compatible JSON.
 
 1. Read [references/webform-design-schema.md](references/webform-design-schema.md) for `schema`, `options`, all 30 palette field types, validation tokens, value shapes, Studio-side `json_schema`, submission behavior, and renderer compatibility notes.
-2. Validate the two persisted documents independently with [references/schemas/webform-builder.schema.json](references/schemas/webform-builder.schema.json) and [references/schemas/webform-options.schema.json](references/schemas/webform-options.schema.json).
+2. Validate the two persisted documents independently with [references/schemas/webform-builder.schema.json](references/schemas/webform-builder.schema.json) and [references/schemas/webform-options.schema.json](references/schemas/webform-options.schema.json). The same Draft 2020-12 schemas are served at their `$id` URLs, such as `https://webforms.kiva.app/schemas/webform-builder.schema.json`, for validators that resolve `$id` or `$ref` over HTTP.
 3. Use [references/schemas/webform-design-output.schema.json](references/schemas/webform-design-output.schema.json) only for a documentation/test wrapper containing both documents; the API stores them as separate properties.
 4. Validate the public POST wrapper with [references/schemas/webform-submission-envelope.schema.json](references/schemas/webform-submission-envelope.schema.json), then check `data` against the intended field slugs and values. See [derived schemas](references/webform-design-schema.md#9-derived-json_schema) before using `json_schema` for local validation.
 5. Use [references/examples/webform-design.full.example.json](references/examples/webform-design.full.example.json) as the exhaustive palette example. Reduce it to the fields the user needs; do not copy unrelated fields into a production form.
 
-The native builder shape is `{ "version": 1, "children": [{ "type", "field", "enumOptions"?, "layout" }] }`. The runtime supplies the submit button and CAPTCHA.
+The native builder shape is `{ "version": 1, "children": [{ "type", "field", "sourceFieldId"?, "enumOptions"?, "layout" }] }`. The runtime supplies the submit button and CAPTCHA.
 
 ## Command cheat-sheet
 
@@ -52,6 +52,19 @@ kiva studio create-webform --appSlug crm --dataSourceSlug leads \
 # Capture data.id (the admin UUID) for subsequent commands.
 ```
 
+For a bound form, map each question to a destination column by ID. Take each column's `id` from `list-fields` and put it in the question's `sourceFieldId`. The answer slug can then differ from the column slug:
+
+```bash
+kiva studio create-webform --appSlug crm --dataSourceSlug leads \
+  --name "Website lead form" --status 0 \
+  --schema '{"version":1,"children":[
+    {"type":"field-text","field":{"id":"lead-name","name":"Your name","slug":"your_name","type":"field-text","validations":["required"]},"sourceFieldId":"<id of the name column>","layout":{"colSpan":1,"rowSpan":1}},
+    {"type":"field-email","field":{"id":"lead-email","name":"Work email","slug":"work_email","type":"field-email","validations":["required"]},"sourceFieldId":"<id of the email column>","layout":{"colSpan":1,"rowSpan":1}}
+  ]}' --json
+```
+
+Give every question except Sections and internal fields its own writable column. If any child has `sourceFieldId`, the others are still matched by slug, so set it on all of them to avoid mixing.
+
 - Create requires `name`, a JSON object for `schema`, and an explicit `status` (0, 1, or 2). The Webforms Studio UI defaults to draft.
 - Binding via `dataSourceId` is optional and create-only. Use `--dataSourceSlug` with the app selector to resolve it. Recreate the form to change the destination data source.
 - In `--data` or `--from-file`, use `dataSourceId` and `options`. The corresponding options flag is `--webformOptions`. Use a JSON payload for API fields with no dedicated flag, such as `slug`, `tenantBrandId`, and `allowedOrigins`.
@@ -64,7 +77,7 @@ kiva studio get-webform --webformId <id> --json
 kiva studio update-webform --webformId <id> --status 1 --json
 ```
 
-Updates are partial. Confirm `name`, `status`, `schema`, `options`, and `tenant_data_source_id` in the returned record. For a bound form, cross-check its answer slugs with `list-fields`. Keep existing slugs and choice IDs stable to preserve response mappings.
+Updates are partial. Confirm `name`, `status`, `schema`, `options`, and `tenant_data_source_id` in the returned record. For a bound form, cross-check each question's `sourceFieldId` or slug with `list-fields`. Keep existing slugs and choice IDs stable to preserve response mappings.
 
 ## Test
 

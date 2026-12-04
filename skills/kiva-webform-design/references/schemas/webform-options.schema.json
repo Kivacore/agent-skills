@@ -29,6 +29,18 @@
     },
     "archived": {
       "type": "boolean"
+    },
+    "access": {
+      "description": "Who can fill in the form. Missing means public. 'invite' requires invitationEmailField and is not allowed on booking pages.",
+      "type": "string",
+      "enum": [
+        "public",
+        "invite"
+      ]
+    },
+    "invitationEmailField": {
+      "description": "Slug of the non-internal field-email child that invitation addresses are matched against. Required when access is 'invite'.",
+      "type": "string"
     }
   },
   "additionalProperties": true,
