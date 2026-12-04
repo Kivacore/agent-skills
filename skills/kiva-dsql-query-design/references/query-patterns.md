@@ -183,6 +183,32 @@ order by task_count desc
 limit 25
 ```
 
+### Per-row totals: aggregate once, then join
+
+A subquery that refers to the outer row (a correlated subquery) runs once for every outer row, and reference fields have no index, so each run reads the whole inner source again. With 20k products and 4k ledger entries that is 80M row reads, and the query times out. Aggregate the inner source once with `group by`, then `left join` the result. Use the joined column in both `select` and `where` instead of repeating the subquery.
+
+```sql
+-- slow: two subqueries per product, each reading every ledger entry
+select p.id, p.name,
+  (select sum(l.quantity) from inventory.stock_ledger l where l.product = p.id) as stock
+from inventory.product p
+where (select sum(l.quantity) from inventory.stock_ledger l where l.product = p.id) > 0
+
+-- fast: one pass over the ledger
+with stock as (
+  select l.product, sum(l.quantity) as stock
+  from inventory.stock_ledger l
+  group by l.product
+)
+select p.id, p.name, coalesce(s.stock, 0) as stock
+from inventory.product p
+left join stock s on s.product = p.id
+where coalesce(s.stock, 0) > 0
+limit 50
+```
+
+The same applies to `exists` / `not exists` per row and to `count(*) filter (where not exists (...))`: group the inner source once by the reference (e.g. `select v.product, bool_or(v.attribute = 'color') as has_color ... group by v.product`), join it, and test the joined column.
+
 ### Multi-CTE: top assignees this month
 
 ```sql
@@ -262,6 +288,7 @@ After writing a query, confirm:
 - [ ] Only approved PostgreSQL functions used (no schema-qualified calls)
 - [ ] `tenant.*` pseudo-functions used for session-identity filters
 - [ ] LIMIT is set (or the default 100 is acceptable)
+- [ ] No subquery per outer row for totals or `exists` checks — aggregate once in a CTE and join
 - [ ] Schema was inspected — field slugs verified
 
 ---
@@ -278,5 +305,5 @@ After writing a query, confirm:
 | `Query result exceeds max rows` | Result > 1000 rows | Add a LIMIT or aggregate |
 | `ambiguous bare *` | `SELECT *` with multiple joined sources | Use `alias.*` or list columns |
 | `operator does not exist: uuid = text` (or `text = uuid`) | A `text` value DSQL cannot tell is a reference (a computed expression, a CTE column cast to text) compared with a `uuid` id | Compare the reference column itself (`u.id = n.owner`), or cast the id side: `u.id::text = x.owner_text`; never `n.owner::uuid` |
-| `canceling statement due to statement timeout` | The query ran longer than 15 seconds | Narrow it with filters, aggregate in SQL, join on reference columns |
+| `canceling statement due to statement timeout` | The query ran longer than 15 seconds | Narrow it with filters, aggregate in SQL, join on reference columns; replace subqueries that refer to the outer row with a grouped CTE and a `left join` |
 | Schema returns empty `schema` string | Data source exists but is not DSQL-queryable | Use only queryable (non-external) sources |
