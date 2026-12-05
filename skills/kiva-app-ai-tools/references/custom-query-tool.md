@@ -2,7 +2,7 @@
 
 Runs a **read-only** SQL `SELECT` you hand-write, rendered from a Handlebars template with the LLM's arguments and tenant/user context. Use when a single data source query isn't enough — joins, aggregations, window functions, CTEs.
 
-Write the query in **DSQL** (`dsql_query`): logical `appSlug.dataSourceSlug` tables, as in **kiva-dsql-query-design**. The template is compiled once, rendered per call, then run by the DSQL runner, which applies the user's access rules, runs read-only, and times out after 8 seconds. `custom_query_sql_query` is the legacy raw-SQL form (physical tables, same 8-second timeout); use it only to maintain old tools, and `dsql_query` wins when both are set. Either way the query is wrapped as `SELECT * FROM (<your sql>) _q LIMIT <limit> OFFSET <offset>`. Result returned to the LLM:
+Write the query in **DSQL** (`dsql_query`): logical `appSlug.dataSourceSlug` tables, as in **kiva-dsql-query-design**. The template is compiled once, rendered per call, then run by the DSQL runner, which applies the user's access rules, runs read-only, and times out after 5 seconds. `custom_query_sql_query` is the legacy raw-SQL form (physical tables, 8-second timeout); use it only to maintain old tools, and `dsql_query` wins when both are set. Either way the query is wrapped as `SELECT * FROM (<your sql>) _q LIMIT <limit> OFFSET <offset>`. Result returned to the LLM:
 
 ```json
 { "type": "custom_query_result", "data": [ /* rows */ ], "meta": { "count": <n> } }

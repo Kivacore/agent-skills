@@ -117,7 +117,7 @@ kiva dsql ask "..." --agentId <custom-agent-id>
 - **Tenant pseudo-functions** (`tenant.current_user_id()`, `tenant.user_in_current_teams(userId)`, etc.) are the only way to filter by current session identity securely. Don't substitute hard-coded UUIDs for them.
 - **`tenant.user` and `tenant.enum`** are system sources for resolving user names/emails and enum labels/colors. Join on `u.id` and `e.id` respectively.
 - **Compare references to ids as they are, without casts.** Record ids (`id`) are `uuid`. A reference shown as `uuid references …` is a uuid: `u.id = t.record_owner`. A reference shown as `text references …` (a custom field of a simple data source, read out of its JSON) is a uuid kept as text, and DSQL casts it where it meets an id in `=`, `<>`, `in (...)`, `in (select ...)` or `coalesce`: `u.id = n.owner`. Don't cast either side yourself: `n.owner::uuid` fails the whole query on one stored value that is not a uuid (DSQL's own cast reads it as null), and `u.id::text = n.owner` stops the id lookup from using its index.
-- **Queries time out after 8 seconds.** Write them the fast way from the start; see [Query performance](#query-performance).
+- **Queries time out after 5 seconds.** Write them the fast way from the start; see [Query performance](#query-performance).
 - **Inherited base fields**: `base.task` and `base.event` expose `base.activity` fields (e.g. `record_owner`, `created_on`) — query them directly on the child source.
 - **Row limit**: default 100 if no `LIMIT` clause; hard cap 1000. A user-written smaller limit is preserved. `LIMIT ALL` does not bypass the cap.
 - **Schema first**: never guess field slugs — fetch the schema and read the DDL. Wrong field slugs return a DSQL error.
@@ -136,7 +136,7 @@ Write queries the fast way from the start. The patterns, with examples, are unde
 - **Keep the column side bare** in filters and joins: a date range instead of `date_trunc(…, t.created_on) = …`, no casts or functions around the column.
 - **Narrow before text search.** `ilike '%x%'` and `lower(t.field) = …` read every row.
 
-Don't measure every query. Prefix the run you make anyway with `time` (`time kiva dsql query "…"`). Only when it takes more than 5 seconds, or times out, rewrite it with the patterns above and run it again, at most twice. Keep the faster form and reuse it for similar queries in the rest of the session without measuring again. If it is still slow after two tries, tell the user what makes it slow (the amount of data, very large records) instead of trying more variants.
+Don't measure every query. Prefix the run you make anyway with `time` (`time kiva dsql query "…"`). Only when it takes more than 3 seconds, or times out, rewrite it with the patterns above and run it again, at most twice. Keep the faster form and reuse it for similar queries in the rest of the session without measuring again. If it is still slow after two tries, tell the user what makes it slow (the amount of data, very large records) instead of trying more variants.
 
 ---
 

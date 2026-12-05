@@ -84,7 +84,7 @@ Also:
 | User-written smaller limit | preserved |
 | `LIMIT ALL` | subject to the hard cap |
 | Query text max length | 100,000 characters |
-| Statement timeout | 8 seconds |
+| Statement timeout | 5 seconds |
 
 ---
 

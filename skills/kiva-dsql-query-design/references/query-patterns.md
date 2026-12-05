@@ -204,7 +204,7 @@ limit 10
 
 ## Performance patterns
 
-Queries time out after 8 seconds. Custom fields of simple data sources are read out of each record's JSON, and every read decompresses the whole record, so on sources with large records (long text, big JSON fields) the number of rows times fields read decides the speed. System columns (`id`, `name`, `created_on`, `last_modified_on`, `record_owner`) are cheap.
+Queries time out after 5 seconds. Custom fields of simple data sources are read out of each record's JSON, and every read decompresses the whole record, so on sources with large records (long text, big JSON fields) the number of rows times fields read decides the speed. System columns (`id`, `name`, `created_on`, `last_modified_on`, `record_owner`) are cheap.
 
 ### Per-row totals: aggregate once, then join
 
@@ -352,5 +352,5 @@ After writing a query, confirm:
 | `Query result exceeds max rows` | Result > 1000 rows | Add a LIMIT or aggregate |
 | `ambiguous bare *` | `SELECT *` with multiple joined sources | Use `alias.*` or list columns |
 | `operator does not exist: uuid = text` (or `text = uuid`) | A `text` value DSQL cannot tell is a reference (a computed expression, a CTE column cast to text) compared with a `uuid` id | Compare the reference column itself (`u.id = n.owner`), or cast the id side: `u.id::text = x.owner_text` (slower: the id index is not used); never `n.owner::uuid` |
-| `canceling statement due to statement timeout` | The query ran longer than 8 seconds | Apply the performance patterns above: aggregate once and join, narrow first, read fewer fields, keep the column side bare |
+| `canceling statement due to statement timeout` | The query ran longer than 5 seconds | Apply the performance patterns above: aggregate once and join, narrow first, read fewer fields, keep the column side bare |
 | Schema returns empty `schema` string | Data source exists but is not DSQL-queryable | Use only queryable (non-external) sources |

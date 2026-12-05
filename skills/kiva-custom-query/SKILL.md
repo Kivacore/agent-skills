@@ -38,9 +38,9 @@ Follow in order.
    ```
    Only save a query once the raw DSQL returns what you expect.
 
-   A saved query runs again and again (AI chats, automations, every page), each time under the 8-second DSQL
+   A saved query runs again and again (AI chats, automations, every page), each time under the 5-second DSQL
    limit. This unfiltered run is its slowest case (absent filters compile to `1=1`), so make it with `time`
-   (`time kiva dsql query "…"`). If it takes more than 5 seconds, apply the performance patterns of
+   (`time kiva dsql query "…"`). If it takes more than 3 seconds, apply the performance patterns of
    **kiva-dsql-query-design** (at most two rewrites) before saving; otherwise save it as it is.
 
 3. **Parameterize it.** Replace hard-coded predicates with `{{filter}}` bindings
