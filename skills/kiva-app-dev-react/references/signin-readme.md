@@ -260,48 +260,52 @@ Pass props to `KivaAuthProvider` to override defaults:
 | `ssr` | `boolean` | `false` | Sync access token to cookie for server components |
 | `ssrCookieKey` | `string` | `kiva-token` | Cookie name for SSR token sync |
 | `syncRouteToHost` | `boolean` | `false` | Iframe mode: post `route-change` to the host on every history change |
-| `enableGuidyBridge` | `boolean` | `false` | Iframe mode: let the host assistant (Guidy) scan, highlight, and click this app's visible UI (see below) |
-| `guidyRoutes` | `GuidyRoute[]` | `undefined` | Iframe mode: routes Guidy may navigate the user to inside this app (see below). Requires `enableGuidyBridge` |
+| `enableAgentBridge` | `boolean` | `false` | Iframe mode: let the host Agent scan, highlight, and click this app's visible UI (see below) |
+| `agentRoutes` | `AgentRoute[]` | `undefined` | Iframe mode: routes the host Agent can use to direct users inside this app. Requires `enableAgentBridge` |
 
-## Guidy Bridge (host-driven guidance)
+## Agent Bridge (host-driven guidance)
 
-When an app runs embedded in the KIVA shell, the host AI assistant (Guidy)
+> `@kivacore/signin` 0.22 and older name this the Guidy bridge: `enableGuidyBridge`,
+> `guidyRoutes`, `useKivaGuidyRoutes` and `guidy:*` messages. The KIVA shell speaks both.
+
+When an app runs embedded in the KIVA shell, the host Agent
 can guide users _through the app_ — pointing at and clicking real in-app
 buttons — once the app opts in:
 
 ```tsx
-<KivaAuthProvider apiUrl="..." clientId="..." enableGuidyBridge>
+<KivaAuthProvider apiUrl="..." clientId="..." enableAgentBridge>
   <App />
 </KivaAuthProvider>
 ```
 
-This starts a small runtime (`GuidyBridge`) that, in iframe mode only:
+This starts a small runtime (`AgentBridge`) that, in iframe mode only:
 
 - pushes the app's clickable inventory (`a[id]` / `button[id]` that are visible
   and labeled) to the host on mount, route change, and DOM mutation;
-- on a host `guidy:point`, scrolls to, highlights, optionally annotates, and
+- on a host `agent:point`, scrolls to, highlights, optionally annotates, and
   optionally clicks the target element, then acknowledges.
 
 It is opt-in and intentionally narrow: it only exposes already-visible
 interactive elements and only runs a fixed command vocabulary — **no arbitrary
 script is accepted from the host**. All traffic rides the same origin-validated
-postMessage channel as auth.
+postMessage channel as auth. The embedded app and its host both use the
+`agent:*` message types for the Agent bridge.
 
 ```text
-App  → Host: { type: 'guidy:elements', path, elements: [{ id, label, tag }] }
-App  → Host: { type: 'guidy:routes', routes: [{ path, label }] }
-Host → App:  { type: 'guidy:scan' }                       // re-request inventory + routes
-Host → App:  { type: 'guidy:point', id, click?, message? } // point / click / annotate
-App  → Host: { type: 'guidy:point-ack', id, ok }
+App  → Host: { type: 'agent:elements', path, elements: [{ id, label, tag }] }
+App  → Host: { type: 'agent:routes', routes: [{ path, label }] }
+Host → App:  { type: 'agent:scan' }                       // re-request inventory + routes
+Host → App:  { type: 'agent:point', id, click?, message? } // point / click / annotate
+App  → Host: { type: 'agent:point-ack', id, ok }
 ```
 
-Give the elements Guidy should reach a stable `id` and an accessible label
+Give every element the host Agent should reach a stable `id` and an accessible label
 (`aria-label`, text content, or `title`).
 
 ### In-app navigation (routes)
 
 Elements are auto-discovered from the DOM; routes are not, so the app declares
-which pages Guidy may send the user to. The host merges them into Guidy's
+which pages the host Agent can send users to. The host merges them into the Agent's
 navigation tree as deep links and drives them through the existing host→app
 `navigation` message. Declare them statically:
 
@@ -309,8 +313,8 @@ navigation tree as deep links and drives them through the existing host→app
 <KivaAuthProvider
   apiUrl="..."
   clientId="..."
-  enableGuidyBridge
-  guidyRoutes={[
+  enableAgentBridge
+  agentRoutes={[
     { path: "/leads", label: "Leads" },
     { path: "/leads/new", label: "New Lead" }
   ]}
@@ -322,9 +326,9 @@ navigation tree as deep links and drives them through the existing host→app
 …or dynamically (e.g. when routes depend on permissions) with the hook:
 
 ```tsx
-import { useKivaGuidyRoutes } from "@kivacore/signin"
+import { useKivaAgentRoutes } from "@kivacore/signin"
 
-useKivaGuidyRoutes(visibleRoutes) // re-syncs whenever the array changes
+useKivaAgentRoutes(visibleRoutes) // re-syncs whenever the array changes
 ```
 
 Driving a route requires the app to handle inbound host navigation — wire

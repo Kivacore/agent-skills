@@ -8,8 +8,8 @@ Read these files for data access, auth, query design, and collection patterns:
 
 - `api-client-and-auth.md`
 - `collections-and-patterns.md`
-- `host-communication-integration.md` — embedded-app ↔ host shell `postMessage` integration (all directions **except** Guidy): host→app navigation & notifications, app→host route sync (`syncRouteToHost` / `notifyRouteChange`) and navigation requests (`requestHostNavigation`)
-- `guidy-integration.md` — make an embedded app Guidy-compatible: `enableGuidyBridge`, targetable controls (stable ids + labels), and declared routes (`guidyRoutes` / `useKivaGuidyRoutes`)
+- `host-communication-integration.md` — embedded-app ↔ host shell `postMessage` integration (all directions **except** the Agent bridge): host→app navigation & notifications, app→host route sync (`syncRouteToHost` / `notifyRouteChange`) and navigation requests (`requestHostNavigation`)
+- `agent-bridge-integration.md` — connect an embedded app to the host Agent: `enableAgentBridge`, targetable controls (stable ids + labels), and declared routes (`agentRoutes` / `useKivaAgentRoutes`); Guidy names for signin 0.22 and older
 - the **kiva-acl-design** skill — ACL roles, permissions, and role-queries (`kiva acl`); plus the ACL REST endpoints in **kiva-api-dev**'s SKILL.md
 - `../../kiva-api-dev/references/data-source-query-guide.md`
 - `../../kiva-api-dev/references/formula-design-guide-llm.md`

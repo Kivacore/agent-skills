@@ -1,6 +1,6 @@
 <!--
-Host ↔ embedded-app communication for `@kivacore/signin`, EXCLUDING the Guidy
-bridge (see `guidy-integration.md` for that). Source of truth:
+Host ↔ embedded-app communication for `@kivacore/signin`, EXCLUDING the Agent
+bridge (see `agent-bridge-integration.md` for that). Source of truth:
 `kiva-devkit/packages/signin` (core/iframe-auth.ts, core/auth-manager.ts,
 hooks/use-host-messages.ts, types.ts). Refresh this file if that package changes.
 -->
@@ -8,8 +8,8 @@ hooks/use-host-messages.ts, types.ts). Refresh this file if that package changes
 # Host ↔ App Communication Integration (`@kivacore/signin`)
 
 How an embedded KIVA app talks to the host shell (the "super app") over the
-`postMessage` channel — **every message direction except the Guidy bridge**, which is
-documented separately in `guidy-integration.md`.
+`postMessage` channel — **every message direction except the Agent bridge**, which is
+documented separately in `agent-bridge-integration.md`.
 
 Everything here is **iframe / WebView only** and a **no-op in standalone and
 React-Native modes**, so all of it is safe to mount unconditionally.
@@ -35,7 +35,7 @@ auth **and** the side-channel messages below.
 └───────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Message catalog (non-Guidy)
+### Message catalog (outside the Agent bridge)
 
 | Direction | Message | Trigger / API |
 |---|---|---|
@@ -72,8 +72,8 @@ messages arrive, so mounting order doesn't matter.
 
 ## 1. Host → App: navigation (`useKivaHostNavigation`)
 
-The shell (a host menu, a deep link, the notification center — and, when the Guidy bridge
-is enabled, a Guidy route jump) asks the app to navigate.
+The shell (a host menu, a deep link, the notification center — and, when the Agent bridge
+is enabled, an Agent route jump) asks the app to navigate.
 
 ```tsx
 import { useKivaHostNavigation, type HostNavigationMessage } from '@kivacore/signin';
@@ -330,7 +330,7 @@ For route sync in Vue, use the `syncRouteToHost` prop (router-agnostic) or call
 ## 8. Implementation task prompt (paste this)
 
 > **Wire this embedded KIVA app's host-shell communication using `@kivacore/signin`
-> (auth is already configured; do NOT touch the Guidy bridge here).**
+> (auth is already configured; do NOT touch the Agent bridge here).**
 >
 > The app runs inside the KIVA super-app shell iframe. Implement:
 >
@@ -382,7 +382,7 @@ Embedded in a (local) shell, with devtools' Messages tab (or the `@kivacore/devt
   imperative `onHostNavigation`/`onHostNotification` subscriptions returned functions must be
   cleaned up (React `useEffect` return, Vue `onUnmounted`).
 - **Extra trusted hosts** go through `allowedHostOrigins`; don't loosen origin checks any other way.
-- **Guidy is separate.** Host-driven pointing/clicking and Guidy route declaration are **not**
-  covered here — see `guidy-integration.md`. (Guidy route jumps do arrive as the same host → app
-  `navigation` message, so the `useKivaHostNavigation` handler above is also what makes Guidy
-  navigation land.)
+- **The Agent bridge is separate.** Host-driven pointing/clicking and Agent route declaration
+  are **not** covered here — see `agent-bridge-integration.md`. (Agent route jumps do arrive as
+  the same host → app `navigation` message, so the `useKivaHostNavigation` handler above is also
+  what makes the Agent's navigation land.)
