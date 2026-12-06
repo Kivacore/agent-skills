@@ -14,7 +14,7 @@ People connect their own Microsoft 365 or Google account on their KIVA profile p
 
 Recipes for each provider are in [references/microsoft-graph.md](references/microsoft-graph.md) and [references/google-workspace.md](references/google-workspace.md). Read the one you need before your first request.
 
-**With a canvas, you draft mail and the person sends it.** If you have the `canvas` command (Kiva Agent on kiva.sh), that rule wins over the sending steps in this skill and its references:
+**With a canvas, you draft mail and the person sends it.** If you have the `canvas` command (KIVA Work Agent, on kiva.work and in the KIVA Work desktop app), that rule wins over the sending steps in this skill and its references:
 
 - Never send, reply to or forward mail yourself, even after the person approves. Read the mail you need here, then draft the message on the canvas with `canvas new email`, or answer an email shown there with `canvas email_thread reply`. The person checks it and sends it from the canvas. Read kiva-canvas-outbox.
 - To show the person an email or a thread, pipe what you read here to `canvas new email_thread`, rather than copying it into a document or the conversation. Read kiva-canvas-inbox.
@@ -110,9 +110,9 @@ A failed command exits 1 and prints `{ "code": "...", "message": "..." }` in pla
 
 ## 3. Dates and time zones
 
-"Today", "tomorrow" and "this afternoon" are in the person's time zone. Kiva Agent's session context names it (`Session start (local date and time): … (Europe/Istanbul)`). Otherwise read `time_zone` from `kiva account user-profile get --json`, and ask when neither has one.
+"Today", "tomorrow" and "this afternoon" are in the person's time zone. KIVA Work Agent's session context names it (`Session start (local date and time): … (Europe/Istanbul)`). Otherwise read `time_zone` from `kiva account user-profile get --json`, and ask when neither has one.
 
-`date` in Kiva Agent's browser shell prints UTC, so set `TZ` every time. A day starts at local midnight, and each date has its own offset (daylight saving moves it), so take the offset for each date. Start every request that needs dates with these three lines. They work in Kiva Agent's shell, in bash on Linux and in zsh on macOS:
+`date` in KIVA Work Agent's shell prints UTC, so set `TZ` every time. A day starts at local midnight, and each date has its own offset (daylight saving moves it), so take the offset for each date. Start every request that needs dates with these three lines. They work in Kiva Agent's shell, in bash on Linux and in zsh on macOS:
 
 ```bash
 zone=Europe/Istanbul
