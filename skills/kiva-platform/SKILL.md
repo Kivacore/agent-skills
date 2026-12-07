@@ -35,6 +35,7 @@ This skill holds the *concepts*. For doing the work, use the dedicated skill:
 | Build a public webform that collects submissions into records | **kiva-webform-design** |
 | Design a data source's record create/edit/view form (grid, sections, conditional rules) | **kiva-dynamic-form-design** |
 | Configure tenant ACL (roles, hierarchy units, role rules) | **kiva-acl-design** |
+| Work with docbooks, docs and doc comments (`kiva docspace`) | **kiva-docbooks-api** |
 | Discover & call third-party integrations/connectors (`kiva connect`) | **kiva-integrations-and-connectors** |
 | Read or act on the user's own mail, calendar, files and chats (Microsoft 365, Google Workspace) | **kiva-microsoft-google-workspace** |
 | Query/CRUD data, write filters/formulas, build query payloads | **kiva-api-dev** |
