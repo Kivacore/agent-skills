@@ -17,7 +17,7 @@ For every flag of every command, read [references/commands.md](references/comman
 | Thing | What it is | Key fields |
 |---|---|---|
 | **Docbook** | A folder. Holds docs and other docbooks. | `title`, `parent`, `icon`, `color`, `sort_order`, `meta`, `archived`, `shared_to` |
-| **Doc** | A document, markdown doc, spreadsheet, presentation, diagram, data view, or a linked Google/Microsoft file. | `name`, `type`, `parent`, `data` (the content), `description`, `tags`, `archived`, `shared_to` |
+| **Doc** | A document, markdown doc, spreadsheet, presentation, diagram, data view, safe HTML doc, map, page, dashboard, or a linked Google/Microsoft file. | `name`, `type`, `parent`, `data` (the content), `description`, `tags`, `archived`, `shared_to` |
 | **Comment** | A comment on one doc, optionally a reply to another comment. | `message`, `parentId`, `assignedTo`, `done` |
 | **Shortcut** | A personal link that places a docbook or doc someone shared with you into your own tree. | `is_shortcut`, `shortcut_id`, `owner_id` (on list rows) |
 
@@ -29,7 +29,8 @@ For every flag of every command, read [references/commands.md](references/comman
   `name` and `data`. Do not send `name` to a docbook or `title` to a doc.
 - **Doc types:** `document` (rich text, the default), `markdown`,
   `spreadsheet`, `presentation`, `diagram`, `data-view` (a saved view of a data
-  source, linked by `tenant_view_id`), and the linked-file types `google_docs`,
+  source, linked by `tenant_view_id`), `safe_html`, `map`, `page`, `dashboard`,
+  and the linked-file types `google_docs`,
   `google_sheets`, `google_slides`, `ms_word`, `ms_excel`, `ms_powerpoint`.
   `folder` (a docbook) and `shortcut` are not doc types.
 - **Ownership.** `list` returns what the user **created** (plus shortcuts they
@@ -139,8 +140,9 @@ that opens it:
 | `diagram` | `{ "diagram": {...} }` |
 
 - **Markdown is the one to write by hand.** For new text content, create a
-  `markdown` doc. Do not hand-build `document`, `spreadsheet`, `presentation`
-  or `diagram` content: copy the structure of an existing doc of that type, or
+  `markdown` doc. Do not hand-build the content of any other type (`document`,
+  `spreadsheet`, `presentation`, `diagram`, `safe_html`, `map`, `page`,
+  `dashboard`, …): copy the structure of an existing doc of that type, or
   let the user make it in KIVA Workspace or on the KIVA Work canvas.
 - **`--content` replaces the whole `data` object.** To change one key, read the
   doc with `docs get`, change that key in its `data`, and send the full object

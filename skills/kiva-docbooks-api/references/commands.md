@@ -55,7 +55,7 @@ sends no fields is refused.
 | Flag | Key (`--data`) | Type | Notes |
 |---|---|---|---|
 | `--name` | `name` | string | Doc name. |
-| `--type` | `type` | string | `document`, `markdown`, `spreadsheet`, `presentation`, `diagram`, `data-view`, `google_docs`, `google_sheets`, `google_slides`, `ms_word`, `ms_excel`, `ms_powerpoint`. Other values are refused. |
+| `--type` | `type` | string | `document`, `markdown`, `spreadsheet`, `presentation`, `diagram`, `data-view`, `safe_html`, `map`, `page`, `dashboard`, `google_docs`, `google_sheets`, `google_slides`, `ms_word`, `ms_excel`, `ms_powerpoint`. Other values are refused. |
 | `--parent` | `parent` | UUID | The docbook it is in (or a parent doc). |
 | `--content` | `data` | JSON | The content. Replaces the whole `data` object; its shape depends on the type (see SKILL.md). |
 | `--description` | `description` | string | Description. |
