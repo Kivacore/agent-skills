@@ -28,11 +28,11 @@ For every flag of every command, read [references/commands.md](references/comman
 - **Field names differ by kind.** A docbook has `title` and `meta`; a doc has
   `name` and `data`. Do not send `name` to a docbook or `title` to a doc.
 - **Doc types:** `document` (rich text, the default), `markdown`,
-  `spreadsheet`, `presentation`, `diagram`, `data-view` (a saved view of a data
-  source, linked by `tenant_view_id`), `safe_html`, `map`, `page`, `dashboard`,
-  and the linked-file types `google_docs`,
-  `google_sheets`, `google_slides`, `ms_word`, `ms_excel`, `ms_powerpoint`.
-  `folder` (a docbook) and `shortcut` are not doc types.
+  `spreadsheet`, `presentation`, `diagram`, `data-view` (how to show a data
+  source's live records: the view's settings, never the records), `safe_html`
+  (a printable report), `map`, `page`, `dashboard`, and the linked-file types
+  `google_docs`, `google_sheets`, `google_slides`, `ms_word`, `ms_excel`,
+  `ms_powerpoint`. `folder` (a docbook) and `shortcut` are not doc types.
 - **Ownership.** `list` returns what the user **created** (plus shortcuts they
   placed). Items others shared with the user come from `shared`.
 - **Sharing** is a list of user ids (`shared_to`). Sharing a docbook lets those
@@ -138,16 +138,30 @@ that opens it:
 | `presentation` | `{ "docType": "presentation", "deck": {...} }` |
 | `spreadsheet` | `{ "workbook": { "workbook": ... } }`, a packed workbook |
 | `diagram` | `{ "diagram": {...} }` |
+| `safe_html` | `{ "docType": "safe_html", "html": "<source HTML>", "images": { "<path in the HTML>": "data:image/png;base64,..." } }` |
+| `map` | `{ "docType": "map", "map": {...} }`, what `canvas map export` writes (`"kind": "kiva-canvas-map"`) |
+| `data-view` | `{ "docType": "data-view", "view": {...} }`, the view's settings: data source, view type, fields, filters, sort |
+| `page`, `dashboard` | Not settled yet: nothing opens them so far. Do not create them. |
+
+Reports, maps and data views are made on the KIVA Work canvas and kept with
+`canvas save --to <docbook>`, which writes these shapes. The canvas checks
+them again when it opens one: a report's HTML is cleaned and its images (PNG
+or JPEG data URLs only) are checked before it is shown, and a data view
+fetches its records as the person who opens it, so it shows only what they
+may see. A `data-view` doc without `view` is an older KIVA Workspace table,
+which the canvas does not open.
 
 - **Markdown is the one to write by hand.** For new text content, create a
   `markdown` doc. Do not hand-build the content of any other type (`document`,
-  `spreadsheet`, `presentation`, `diagram`, `safe_html`, `map`, `page`,
-  `dashboard`, …): copy the structure of an existing doc of that type, or
-  let the user make it in KIVA Workspace or on the KIVA Work canvas.
+  `spreadsheet`, `presentation`, `diagram`, `safe_html`, `map`, `data-view`,
+  `page`, `dashboard`, …): copy the structure of an existing doc of that type,
+  or let the user make it in KIVA Workspace or on the KIVA Work canvas.
 - **`--content` replaces the whole `data` object.** To change one key, read the
   doc with `docs get`, change that key in its `data`, and send the full object
   back, keeping the keys you did not touch.
-- Older docs may carry their type as `data.docType`; KIVA's editors read it before `type`.
+- `data.docType`, when present, is read before `type`. Older docs carry their
+  type only there, and the canvas writes it for presentations, reports, maps
+  and data views.
 - A request body is limited to about 5 MB.
 
 ## Rules

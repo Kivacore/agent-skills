@@ -67,7 +67,7 @@ sends no fields is refused.
 | `--followers` | `followers` | comma-separated UUIDs | Follower users. |
 | `--mentions` | `mentions` | comma-separated UUIDs | Mentioned users. |
 | `--recordOwner` | `record_owner` | UUID | Record owner user. |
-| `--tenantViewId` | `tenant_view_id` | UUID | The data view a `data-view` doc shows. |
+| `--tenantViewId` | `tenant_view_id` | UUID | Links the doc to a saved view of a data source. The canvas does not read it: a `data-view` doc keeps its view's settings in `data.view`. |
 | `--parentDataSourceId` | `parent_data_source_id` | UUID | `create` only. Data source of the record the doc is attached to. |
 | `--parentRecordId` | `parent_record_id` | UUID | `create` only. The record the doc is attached to. |
 | `--sharedTo` | `shared_to` | comma-separated UUIDs | `update` only. Users it is shared with (replaces the list). |
