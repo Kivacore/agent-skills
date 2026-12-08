@@ -5,8 +5,9 @@ A complete design → build → validate → test walkthrough for an automation,
 ## Table of Contents
 
 1. [Worked example: notify + create-task on a new deal](#worked-example-notify--create-task-on-a-new-deal)
-2. [Validation checklist](#validation-checklist)
-3. [Test playbook](#test-playbook)
+2. [Worked example: webhook payload gates root and chained nodes](#worked-example-webhook-payload-gates-root-and-chained-nodes)
+3. [Validation checklist](#validation-checklist)
+4. [Test playbook](#test-playbook)
 
 ## Worked example: notify + create-task on a new deal
 
@@ -48,7 +49,7 @@ kiva automation create-node --appSlug crm --automationId AUTO_ID \
 
 ### 4. Add the create-task node, sequenced after the notification
 
-`--targetDataSourceId` is a scalar flag; the field mapping is an object via `--data`. `parent` chains it after the notification node.
+`--targetDataSourceId` is a scalar flag. The mapping goes in `--data` as `dynamic_field_mapping` **rows**. `parent` chains this node after the notification node.
 
 ```bash
 kiva automation create-node --appSlug crm --automationId AUTO_ID \
@@ -56,12 +57,20 @@ kiva automation create-node --appSlug crm --automationId AUTO_ID \
   --targetDataSourceId TASKS_DS_ID \
   --data '{
     "parent": "NOTIFY_NODE_ID",
-    "field_mapping": { "name": "Follow up on {{name}}" },
-    "dynamic_field_mapping": { "deal": "{{id}}" }
+    "dynamic_field_mapping": [
+      { "parameter_name": "name", "mapping_type": "formula",
+        "formula": "\"Follow up on \" & metadata.history[0].record.name" },
+      { "parameter_name": "deal", "mapping_type": "formula",
+        "formula": "metadata.history[0].record.id" }
+    ]
   }' --json
 ```
 
-> `field_mapping` writes static/templated values; `dynamic_field_mapping` resolves expressions against the trigger record (here, linking the new task's `deal` relation to the triggering deal's `id`).
+> ⚠️ This node is **chained**, so its top-level input is the **notification node's output**, not the deal. A bare `name` or `{{id}}` here would read the notification. The triggering deal is `metadata.history[0].record`. See [conditions-and-trigger-data.md](conditions-and-trigger-data.md#what-a-node-can-read-its-context).
+>
+> `dynamic_field_mapping` is an **array** of `{parameter_name, mapping_type: "static"|"field"|"formula", static_value | mapped_field | formula}` rows. The server compiles them into the node's runtime input transformer; `formula` is JSONata over the node context. An object instead of an array is rejected with 422. `field_mapping` is stored editor metadata only and does not write anything at run time.
+>
+> The task node has no condition of its own. It still runs only for big deals, because a skipped notification queues no next steps.
 
 ### 5. (Optional) a second trigger
 
@@ -74,6 +83,90 @@ kiva automation create-trigger --appSlug crm --automationId AUTO_ID \
 
 Now validate, then test.
 
+## Worked example: webhook payload gates root and chained nodes
+
+Goal: an external shop posts order events to a webhook. Store an `Order` only for `paid` events. Then, only when the **webhook's** `amount` is ≥ 1000, create a review task linked to the stored order. This exercises trigger data in a root condition (rule field), in a chained condition (`expression` over `metadata.history[0]`), and in a chained mapping. Background: [conditions-and-trigger-data.md](conditions-and-trigger-data.md).
+
+### 1. Automation + webhook trigger
+
+```bash
+# existing webhook: bind it on create
+kiva automation create --appSlug shop --name "Paid orders from webhook" \
+  --triggerType webhook --triggerWebhookId <webhook-id> --json      # → AUTO_ID
+
+# no webhook yet: `create` cannot name one, so add a named trigger and drop the unbound first one
+kiva automation create --appSlug shop --name "Paid orders from webhook" --triggerType webhook --json
+kiva automation list-triggers --appSlug shop --automationId AUTO_ID --json        # → FIRST_TRIGGER_ID
+kiva automation create-trigger --appSlug shop --automationId AUTO_ID \
+  --type webhook --webhookName "shop-orders" --json                 # auto-creates the tenant_webhook
+kiva automation delete-trigger --appSlug shop --automationId AUTO_ID --triggerId FIRST_TRIGGER_ID --json
+```
+
+The payload the shop sends (JSON; no top-level `data` key, which would replace the record with `body.data`):
+
+```json
+{ "event": "order.paid", "status": "paid", "order_id": "SO-1042", "amount": "1500.00",
+  "customer": { "email": "ana@example.com", "tier": "gold" } }
+```
+
+### 2. Root node: gate on a top-level payload key
+
+A webhook root has no data source, so its condition runs **in memory** against the body. `status` is a top-level key, so a plain rule works:
+
+```bash
+kiva automation create-node --appSlug shop --automationId AUTO_ID \
+  --type create-record --name "Store paid order" --targetDataSourceId ORDERS_DS_ID \
+  --data '{
+    "condition": { "combinator": "and", "rules": [
+      { "field": "status", "operator": "=", "value": "paid" } ] },
+    "dynamic_field_mapping": [
+      { "parameter_name": "order_no",       "mapping_type": "formula", "formula": "order_id" },
+      { "parameter_name": "total",          "mapping_type": "formula", "formula": "$number(amount)" },
+      { "parameter_name": "customer_email", "mapping_type": "formula", "formula": "customer.email" }
+    ]
+  }' --json                                             # → ROOT_ID
+```
+
+> Gating on `customer.tier` with a rule would **not** work: `field` is a single key, not a path, so the execution would be skipped with `condition_field_missing`. Use `"expression": "customer.tier = 'gold'"` instead.
+
+### 3. Chained node: gate on the trigger, map from the trigger
+
+This node's top-level input is the **created order record**. The webhook body is `metadata.history[0].record`:
+
+```bash
+kiva automation create-node --appSlug shop --automationId AUTO_ID \
+  --type create-record --name "Review big order" --targetDataSourceId TASKS_DS_ID \
+  --data '{
+    "parent": "ROOT_ID",
+    "condition": { "combinator": "and", "rules": [],
+      "expression": "$number(metadata.history[0].record.amount) >= 1000" },
+    "dynamic_field_mapping": [
+      { "parameter_name": "name",  "mapping_type": "formula",
+        "formula": "\"Review \" & metadata.history[0].record.order_id" },
+      { "parameter_name": "order", "mapping_type": "formula", "formula": "id" }
+    ]
+  }' --json
+```
+
+`id` here is the created order's id, the top-level row. `$number(...)` is required because the shop sends `amount` as text, and JSONata comparisons are typed. A rule (`{"field":"total","operator":">=","value":1000}`) would also work here, since `total` is a top-level key of the created record. Rules coerce numeric text themselves.
+
+### 4. Inspect, then test
+
+```bash
+# what can each node address? (x-trigger = the webhook payload, inferred from recent deliveries)
+kiva curl "/v1/dev/apps/<appId>/automations/AUTO_ID/nodes/<nodeId>/input-schema" --format json
+```
+
+Post three payloads to the webhook URL and check the results:
+
+| Payload | Expect |
+|---|---|
+| `status: "paid"`, `amount: "1500.00"` | order stored **and** review task created, linked to it |
+| `status: "paid"`, `amount: "200"` | order stored, **no** task (chained condition false) |
+| `status: "pending"` | **nothing** stored (root skipped, so the chain stops) |
+
+Then delete the test orders and tasks, and the automation if it was a throwaway.
+
 ## Validation checklist
 
 Run these reads and check each box.
@@ -83,7 +176,8 @@ Run these reads and check each box.
 - [ ] **Triggers:** `kiva automation list-triggers --appSlug crm --automationId AUTO_ID --json`
   → each trigger's `type` is the expected camelCase value (`recordCreated`, `manualActivation`); watched data source correct; per-type config (e.g. `modified_columns`) present where applicable.
 - [ ] **Nodes & sequence:** `kiva automation list-nodes --appSlug crm --automationId AUTO_ID --json`
-  → every node present with the right `type`; the create-task node's `parent` = the notify node's id (correct order); each `condition` and `field_mapping`/`dynamic_field_mapping` landed as written.
+  → every node present with the right `type`; the create-task node's `parent` = the notify node's id (correct order); each `condition` and `dynamic_field_mapping` landed as written.
+- [ ] **Paths resolve in the right context:** on chained nodes, every reference to trigger data goes through `metadata.history[0].record` (in a marker, an `expression`, or a mapping formula), and no rule `field` holds a dotted path. When in doubt, compare against the node's `input-schema`.
 - [ ] **No silent drops:** the `data`/mapping you sent reads back intact. (Unknown keys are silently ignored under `whitelist:false`, so a missing key means a typo — re-check casing against the catalog.)
 
 If any box fails, fix with `update-node` / `update-trigger` and re-read.

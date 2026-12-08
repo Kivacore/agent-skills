@@ -35,7 +35,7 @@ The trigger is the event that starts the automation. The **first** trigger is cr
 | A record is removed | `recordDeleted` | `record-deleted` | `--sourceDataSourceId`, `--maxRunPerRecord` |
 | On a schedule | `recurrence` | `recurrence` | see recurrence block below |
 | A connector/app event | `appEvent` | `app-event` | `--dataProviderId`, `--dataProviderWebhookId` (→ keys `core_data_provider_id`, `core_data_provider_webhook_id`) |
-| Inbound HTTP webhook | `webhook` | `webhook` | `--webhookId` **or** `--webhookName` (name auto-creates a `tenant_webhook` of type WEBHOOK; create-only) |
+| Inbound HTTP webhook | `webhook` | `webhook` | `--webhookId` **or** `--webhookName` (name auto-creates a `tenant_webhook` of type WEBHOOK; create-only); optional `data.transformer` (JSONata) reshapes the body before nodes see it |
 | Inbound email | `emailhook` | `emailhook` | `--webhookId` **or** `--webhookName` (auto-creates an EMAIL webhook; create-only) |
 | A webform submission | `webform` | `webform` | `--webformId` (→ `tenant_webform_id`) |
 | A record-view button | `buttonActivation` | `button-activation` | `--sourceDataSourceId`; button label/icon/color via `--data.data` |
@@ -127,13 +127,20 @@ module.exports = { openTotal, byStatus }; // → node output.data (plus __meta)
 
 ## Conditions, field mappings & sequencing
 
-- **`condition`** (object, via `--data`): gates whether a node runs. Built from field/operator/value rules over the trigger record (same rule shape as `ds list --filters`). Omit it to always run.
-- **`field_mapping`** (object): maps target fields → static or templated values. **`dynamic_field_mapping`**: maps target fields → expressions/formulas resolved at run time against the trigger record. For the expression syntax see **kiva-api-dev** → `references/formula-design-guide-llm.md`.
+- **`condition`** (object, via `--data`): gates whether a node runs, on **every** node, root or chained. Shape: `{combinator, rules[], expression?}`. `rules` use the same shape as `ds list --filters`, and the optional `expression` is a JSONata expression that must return a boolean (ANDed after the rules). Omit it to always run. What a rule's `field` refers to depends on the node:
+  - **root node**: a top-level key of the trigger record (webhook body, webform answers, email fields, …), or a data-source field slug when the root reads a data source;
+  - **chained node**: a top-level key of the previous node's output. The trigger record is at `metadata.history[0].record`.
+
+  Use the `#FIELD=` / `#FORMULA=` / `#TEMPLATE=` value markers or the `expression` to reach trigger values and nested paths. Full guide: [conditions-and-trigger-data.md](conditions-and-trigger-data.md).
+- **`dynamic_field_mapping`** (**array** of rows): this is what writes target fields at run time. Each row is `{ "parameter_name": "<target slug>", "mapping_type": "static"|"field"|"formula", "static_value"? , "mapped_field"? , "formula"? }`. The server compiles the rows into the node's runtime input transformer; `formula` is JSONata over the node context, so `metadata.history[0].record.<x>` reaches the trigger record from a chained node. Passing an object instead of an array gets a 422. For the expression syntax see **kiva-api-dev** → `references/formula-design-guide-llm.md`.
+- **`field_mapping`** (object): stored on the node for the editor, but **not read at run time**. It writes nothing on its own, so use `dynamic_field_mapping`.
 - **`parent`** (UUID): the node that must run before this one. This is how you sequence and branch — there is no order column. A node with no `parent` runs directly off the trigger. Branch by giving two nodes the same `parent` with different `condition`s.
 
 ## Validation & casing gotchas
 
 - **422, not 400, for DTO failures.** Body `{"message":"Invalid data received for parameters", ...errors}`. The service's external-action checks are separate and return 400 (`"… is not an external action"`, `"External action data validation failed"`) or 404 (`"Core action not found"`).
+- **Node conditions are checked on save → 400** with `details.path` (e.g. `condition.rules[1]`). The check covers an unreadable shape, a `#FIELD=`/`#FORMULA=` marker that isn't valid JSONata, a `#TEMPLATE=` that isn't valid Handlebars, and an `expression` with a JSONata syntax error. Operators are not checked on save; an unsupported one ends the run `invalid`.
+- **The condition key is `condition` (singular)** and the expression key is `expression`. `conditions`/`expr` are silently ignored under `whitelist:false`, and the node then runs ungated.
 - **`whitelist:false`** — extra/misspelled JSON keys are accepted and silently ignored (not stripped, not rejected). A typo in a `data` key is a silent no-op, not an error. Verify by reading the node back.
 - **camelCase `--triggerType` vs kebab `--type`** — the most common live failure, and a *silent* one. `automation create --triggerType` is **not validated/normalized**: a kebab value (`record-created`) is stored verbatim and the trigger silently won't fire (verified — no 422). `create-trigger`/`create-node --type` take the **kebab** form and **are** normalized to the camelCase stored value. So: `automation create --triggerType recordCreated`; `create-trigger --type record-created` (→ stored `recordModified`/`recordCreated`/…).
 - **Create responses are sparse — validate via GET/list.** `automation create` returns just `{id}` (no `status`/`triggers`); `create-trigger`/`create-node` responses omit `type`/`source_data_source_id`/`modified_columns`/`field_mapping`/`data` even though they persist. Confirm with `get`/`list-triggers`/`list-nodes`/`get-node`.

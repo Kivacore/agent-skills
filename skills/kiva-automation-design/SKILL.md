@@ -1,6 +1,6 @@
 ---
 name: kiva-automation-design
-description: Design, build, validate, and test a KIVA automation (workflow) end-to-end using the `kiva automation` CLI commands. Use when the user wants to automate a process — fire actions when records are created/modified/deleted, on a schedule, from a webhook/email/webform, or on a button click — and chain action nodes (send email/notification, create/update records, request approval/input, HTTP request, query a data source, generate a document, run an AI prompt/agent, execute a script, wait). Covers picking the right trigger, composing the action-node graph (conditions, field mappings, parent/child sequencing), and proving it runs. Triggers on "create an automation", "when a record is created/updated do X", "send an email/notification automatically", "schedule a recurring job", "webhook/email trigger", "approval workflow", "build a workflow", "automation trigger", "action node", `kiva automation create`, `kiva automation create-trigger`, `kiva automation create-node`, or any KIVA automation/workflow design + validation + testing task.
+description: Design, build, validate, and test a KIVA automation (workflow) end-to-end using the `kiva automation` CLI commands. Use when the user wants to automate a process — fire actions when records are created/modified/deleted, on a schedule, from a webhook/email/webform, or on a button click — and chain action nodes (send email/notification, create/update records, request approval/input, HTTP request, query a data source, generate a document, run an AI prompt/agent, execute a script, wait). Covers picking the right trigger, composing the action-node graph (conditions, field mappings, parent/child sequencing), gating any node — root or chained — on the trigger's incoming data (webhook body, webform answers, inbound email, app event, triggering record) via condition rules, `#FIELD=`/`#FORMULA=`/`#TEMPLATE=` value markers, `metadata.history[0]` and JSONata expressions, and proving it runs. Triggers on "create an automation", "when a record is created/updated do X", "send an email/notification automatically", "schedule a recurring job", "webhook/email trigger", "only run if the webhook/payload/email has X", "condition on trigger data", "node condition", "approval workflow", "build a workflow", "automation trigger", "action node", `kiva automation create`, `kiva automation create-trigger`, `kiva automation create-node`, or any KIVA automation/workflow design + validation + testing task.
 ---
 
 # KIVA Automation Design
@@ -84,7 +84,20 @@ kiva automation delete-node --appSlug crm --automationId <id> --nodeId <nid> --j
 
 - Every node takes a `--name`. Node `--type` (kebab): `external-action`, `send-email`, `send-notification`, `create-record`, `update-records`, `request-approval`, `request-input`, `http-request`, `data-source-query`, `custom-query`, `generate-document`, `ai-prompt`, `ai-agent`, `execute-script`, `wait-for`.
 - **Complex objects are never flattened into flags.** `data`, `field_mapping`, `dynamic_field_mapping`, `condition`, `input_template`, `target_data_source_condition` must be supplied through `--data`/`--from-file`. Per-type `data` shapes are in [references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md).
-- **Sequencing/branching is by `parent`**, not array order: set a node's `parent` to the UUID of the node it runs after. Root nodes (no `parent`) run off the trigger. A node's `condition` object gates whether it runs.
+- **Sequencing/branching is by `parent`**, not array order: set a node's `parent` to the UUID of the node it runs after. Root nodes (no `parent`) run off the trigger. A node's `condition` object gates whether it runs. See [Conditions on trigger data](#conditions-on-trigger-data).
+
+## Conditions on trigger data
+
+Any node, root or chained, can be gated on what the trigger brought in: a webhook body, webform answers, an inbound email, an app event, or the triggering record. The full guide, with per-trigger payload shapes, is [references/conditions-and-trigger-data.md](references/conditions-and-trigger-data.md). Read it before writing a condition. The essentials:
+
+- **Shape:** `"condition": {"combinator":"and","rules":[{field,operator,value},…],"expression":"<JSONata→boolean>"}` in `--data`. Rules and expression are ANDed. A bad shape, marker, or expression is refused on save with **400** + `details.path`.
+- **Root node:** the trigger record *is* the input. Its top-level keys are the rule fields (`{"field":"status","operator":"=","value":"paid"}` on a webhook).
+- **Chained node:** the top level is the **previous node's output**. The trigger record lives at **`metadata.history[0].record`**, and step *i*'s record at `metadata.history[i].record`.
+- **Rule `field` is one top-level key, never a path.** `customer.tier` or `metadata.history[0].record.x` as a `field` reads a missing key, and the node is skipped (`condition_field_missing`). Reach nested or trigger values through:
+  - **value markers**: `"value":"#FIELD=metadata.history[0].record.owner"`, `#FORMULA=<jsonata>`, `#TEMPLATE=<handlebars>`.
+  - **`expression`**: `"expression":"$number(metadata.history[0].record.amount) >= 1000"`.
+- **Root node that reads a data source** (record triggers, or a button/manual trigger with a source): rules are folded into the SQL read and `field` is a data-source field slug. Markers compiled from the trigger let the incoming value filter the rows (`email = #FIELD=customer_email`). Every other node evaluates in memory, with fewer operators. The same markers work in `update-records` `target_data_source_condition` and query `filters`.
+- **Outcomes:** a false condition ends the execution `skipped`: no record log, no next steps. An un-evaluable one ends the job `invalid` (unsupported in-memory operator, failing marker, non-boolean expression, rules on a recurrence trigger). Neither is retried.
 
 ## Critical rules
 
@@ -94,6 +107,7 @@ kiva automation delete-node --appSlug crm --automationId <id> --nodeId <nid> --j
 - **Nodes/triggers require an existing automation.** Every node/trigger op first asserts the automation exists (404 otherwise). Create the automation first.
 - **Complex node config goes in `--data`/`--from-file`, never flags.** Flags only carry scalar ids/strings/bools.
 - **Graph order is `parent`-linked**, not insertion order. Wire `parent` to control sequence and branches.
+- **On a chained node, the trigger's data is `metadata.history[0].record`, not the top level.** A rule `field` can't hold a path, so reach trigger values with a `#FIELD=` marker or an `expression`. Before writing paths, check them against the node's `input-schema` (see the conditions reference).
 - **Validation failures return HTTP 422** (`"Invalid data received for parameters"`), not 400. Service-layer rejections (e.g. external-action schema checks) return 400/404. (See the catalog for the external-action 400/404 rules.)
 - **Unknown JSON keys are NOT rejected** (the API runs `whitelist:false`) — a mistyped `data` key passes validation and is silently ignored. Spell keys exactly (snake_case top-level; some nested `data` objects use camelCase — see catalog).
 - **`status` is an int 0–5, not a boolean.** Per-trigger/per-node enable is the `active` boolean.
@@ -117,7 +131,7 @@ Prove it fires:
 
 1. **Record/button/manual triggers:** create or modify a record in the watched data source (`kiva ds create … `) so the trigger condition matches, then read back the side effects (the created/updated record, a notification, etc.).
 2. **Recurrence:** confirm the schedule fields; for an immediate check, also attach a `manual-activation` trigger and run it, or lower the interval temporarily.
-3. **Webhook/emailhook/webform:** confirm the auto-created `tenant_webhook`/webform binding exists, then post to it.
+3. **Webhook/emailhook/webform:** confirm the auto-created `tenant_webhook`/webform binding exists, then post to it. If a node has a condition on the payload, post one matching and one non-matching payload, and confirm only the first one produced side effects.
 4. **Clean up:** delete throwaway records, then `kiva automation delete --appSlug <app> --automationId <id>` for any test automation.
 
 Full test playbook is in [references/workflow-examples.md](references/workflow-examples.md#test-playbook).
@@ -125,5 +139,6 @@ Full test playbook is in [references/workflow-examples.md](references/workflow-e
 ## References
 
 - **[references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md)** — Every trigger type and action-node type: when to use it, its scalar flags, and its `data`/mapping shape (with key casing). Plus the validation/casing gotchas per type.
-- **[references/workflow-examples.md](references/workflow-examples.md)** — End-to-end worked automation (trigger + conditional multi-node graph), the validation checklist, and the run/test playbook.
+- **[references/conditions-and-trigger-data.md](references/conditions-and-trigger-data.md)**: node conditions and trigger data. Covers the context a node evaluates against (`metadata.history[0]` = trigger), each trigger type's payload shape, query vs memory mode, rule fields vs `#FIELD=`/`#FORMULA=`/`#TEMPLATE=` markers vs JSONata `expression`, in-memory operator limits, `skipped`/`invalid` outcomes, and how to inspect a node's `input-schema`.
+- **[references/workflow-examples.md](references/workflow-examples.md)**: end-to-end worked automations (record trigger + conditional multi-node graph; webhook payload gating root and chained nodes), the validation checklist, and the run/test playbook.
 - **kiva-platform** → `references/automation-and-workflows.md` — the conceptual catalog (what each trigger/node *means*). **kiva-cli-app** — CLI command index; `kiva automation … --help` for exhaustive flags. For `data-source-query`/`custom-query` node payloads and field mappings, see **kiva-api-dev** → `references/data-source-query-guide.md` and `references/formula-design-guide-llm.md`. For the `execute-script` node's in-sandbox SDK (`api.query` DSQL + `api.ds.*` CRUD, injected `record`/`data`), see [references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md#execute-script-in-sandbox-sdk); for `api.query` DSQL syntax see the **kiva-dsql-query-design** skill.
