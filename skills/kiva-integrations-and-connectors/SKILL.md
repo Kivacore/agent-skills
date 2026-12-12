@@ -28,6 +28,11 @@ Use third-party integrations from the terminal with `kiva connect`. A **connecto
    kiva connect list-connectors --q "twilio" --json
    kiva connect get-connector twilio --json    # → its actions[] and dataSources[]
    ```
+   When the connector's `hasSkill` is `true`, read its agent skill before calling it: Kiva's notes on how to use this provider well.
+   ```bash
+   kiva connect get-skill twilio --json                              # → SKILL.md in content, files[] lists the rest
+   kiva connect get-skill twilio --file references/auth.md --json    # one of the listed files
+   ```
 
 3. **Confirm a connection exists** for that provider (you need credentials to actually run):
    ```bash
@@ -67,6 +72,7 @@ All commands need an active session; append `--json`. Connectors are addressed b
 ```bash
 kiva connect list-connectors [--q <kw>] [--limit 100] [--offset 0]   # find connectors
 kiva connect get-connector  <slug>                                    # detail: actions[] + dataSources[]
+kiva connect get-skill      <slug> [--file <path>]                    # the connector's agent skill (when hasSkill)
 kiva connect list-connections <slug>                                  # tenantScope[] + userScope{connected,connectionId}
 kiva connect get-action     <slug> <actionKey>                        # input/output JSON schemas + requestMethod
 kiva connect run-action     <slug> <actionKey> -p '<json>' [-c <connId>] [--connectionAccountId <id>] [-n]

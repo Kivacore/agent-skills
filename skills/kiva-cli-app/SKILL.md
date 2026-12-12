@@ -32,7 +32,7 @@ Run `kiva <command> --help` for flags. Groups marked **(group)** have their own 
 ### apps — apps & app-scoped resources
 Local app setup writes the client’s ordinary scopes to `VITE_OAUTH2_SCOPES`. The sandbox CLI requests `Architect.ReadWrite.All` separately for developer operations.
 
-`create` (requires `--slug`) · `clone` · `templates` · `check-slug` (app creation + local-dev bootstrap — see **kiva-create-app**) · `list` (each of the tenant's own apps carries its assigned API client under `api_client`: `client_id`, `authorized_redirect_uris`, `authorized_scopes`) · `list-api-clients` (read-only: every API/OAuth2 client of the tenant with redirect URIs, scopes, its API app and assigned apps; `--appSlug` narrows to one app) · `update` · `delete` · `restore` · `permanent-delete` · `set-agent-context` · `actions` (group: action CRUD + run) · `ai-tools` (group: app-scoped AI tool CRUD — see **kiva-app-ai-tools**)
+`create` (requires `--slug`) · `clone` · `templates` · `check-slug` (app creation + local-dev bootstrap — see **kiva-create-app**) · `list` (each of the tenant's own apps carries its assigned API client under `api_client`: `client_id`, `authorized_redirect_uris`, `authorized_scopes`) · `list-api-clients` (read-only: every API/OAuth2 client of the tenant with redirect URIs, scopes, its API app and assigned apps; `--appSlug` narrows to one app) · `update` · `delete` · `restore` · `permanent-delete` · `set-agent-context` · `actions` (group: action CRUD + run) · `ai-tools` (group: app-scoped AI tool CRUD — see **kiva-app-ai-tools**) · `get-skill <appSlug> [--file <path>]` (the app's agent skill: `SKILL.md`, or one of its files; `list` marks apps that have one with `has_skill`) · `publish-skill <appId> <dir>` · `delete-skill <appId>` (platform admins only)
 
 ### ds — data records (CRUD + sub-objects)
 `get` (data source metadata) · `list` (query records) · `create` · `update` · `delete` · `comments` (group: record comments) · `files` (group: record file attachments, incl. `upload`)
@@ -91,7 +91,7 @@ Sub-resource groups (each list/get/create/update/delete): `models` · `tools` ·
 → How docbooks are structured, plus the workflow and full flag catalog: **kiva-docbooks-api**.
 
 ### connect — connectors & actions
-`list-connectors` · `get-connector` · `list-connections` · `get-action` · `run-action` · `curl` (request through a connector's provider auth)
+`list-connectors` · `get-connector` · `list-connections` · `get-action` · `run-action` · `curl` (request through a connector's provider auth) · `get-skill <slug> [--file <path>]` (the connector's agent skill; `list-connectors` marks connectors that have one with `hasSkill`) · `publish-skill <dataProviderId> <dir>` · `delete-skill <dataProviderId>` (platform admins only)
 → Usage how-to: **kiva-integrations-and-connectors**. The user's own Microsoft 365 and Google accounts (`connect curl microsoft` / `google`): **kiva-microsoft-google-workspace**.
 
 ### discover — tenant OpenAPI discovery
