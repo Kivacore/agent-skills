@@ -35,7 +35,7 @@ The trigger is the event that starts the automation. The **first** trigger is cr
 | A record is removed | `recordDeleted` | `record-deleted` | `--sourceDataSourceId`, `--maxRunPerRecord` |
 | On a schedule | `recurrence` | `recurrence` | see recurrence block below |
 | A connector/app event | `appEvent` | `app-event` | `--dataProviderId`, `--dataProviderWebhookId` (→ keys `core_data_provider_id`, `core_data_provider_webhook_id`) |
-| Inbound HTTP webhook | `webhook` | `webhook` | `--webhookId` **or** `--webhookName` (name auto-creates a `tenant_webhook` of type WEBHOOK; create-only); optional `data.transformer` (JSONata) reshapes the body before nodes see it |
+| Inbound HTTP webhook | `webhook` | `webhook` | `--webhookId` **or** `--webhookName` (name auto-creates a `tenant_webhook` of type WEBHOOK; create-only); optional `data.transformer` (JSONata) reshapes the body before nodes see it. The auto-created webhook accepts any post to its URL: add Basic Auth or signed deliveries with [securing-inbound-webhooks.md](securing-inbound-webhooks.md) |
 | Inbound email | `emailhook` | `emailhook` | `--webhookId` **or** `--webhookName` (auto-creates an EMAIL webhook; create-only) |
 | A webform submission | `webform` | `webform` | `--webformId` (→ `tenant_webform_id`) |
 | A record-view button | `buttonActivation` | `button-activation` | `--sourceDataSourceId`; button label/icon/color via `--data.data` |

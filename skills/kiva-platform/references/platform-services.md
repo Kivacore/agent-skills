@@ -50,7 +50,7 @@ Hosted or embedded forms collect submissions into a bound data source or the ten
 
 - Tenant data isolation
 - Encrypted environment variables and secure credential storage
-- Signed webhook verification
+- Inbound webhook verification: Basic Auth and signed deliveries (Standard Webhooks, HMAC, Stripe, Slack) with replay protection for timestamped schemes
 - OAuth2 with PKCE for all authentication flows
 - File validation (type checking, size limits)
 - Input validation at all API boundaries
