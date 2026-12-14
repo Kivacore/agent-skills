@@ -12,7 +12,7 @@ A **product** (for example an industry app family) has its own account. Automati
 | `read_only` | `true` for a shared automation in an account that does not keep it |
 | `paused_in_tenant` | `true` when this account paused it |
 | `ownership_editable` | `true` exactly when the caller may change the sharing (see below) |
-| `product_account_count` | how many accounts it runs in (only filled where the caller can share it) |
+| `product_account_count` | how many accounts it runs in; `null` when not computed for the caller |
 
 Which triggers run in the other accounts: **record triggers** (on the account's own writes), **recurrence** (once per account, as the account's creator, else its oldest active member), and **button / manual runs** (in the account of the user who presses). **Webhook, emailhook and webform triggers stay with the product's account.** A recurrence does not run in an account that is marked for deletion, suspended, or whose trial ended with no sign of payment.
 
