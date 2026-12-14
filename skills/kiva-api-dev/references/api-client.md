@@ -146,11 +146,14 @@ const tokens = await oauth2.handleCallback(window.location.href)
 
 ### Client Credentials Flow (server-to-server)
 ```typescript
+// The app must be installed in the target tenant and its application permissions approved there.
 const tokens = await oauth2.getClientCredentialsToken({
-  scope: 'Read.All',
-  delegatedUserId: 'user-id-to-impersonate',
+  tenantId: '<installing-tenant-uuid>',   // required, sent as tenant_id
+  scope: 'DS.Read.BaseTask',              // optional: an approved subset; omit for the app's whole tenant grant
 })
 ```
+
+The token is an **application token** for that tenant: it is not a user and carries no user role. `delegated_user_id` / `delegatedUserId` is **no longer supported** (the token request answers 400 `delegated_user_id is no longer supported. Supply the installing tenant's tenant_id.`), and a request without a UUID `tenant_id` answers 400 `client_credentials requires a tenant_id UUID.` Authenticate the client with its secret, or pass a signed `clientAssertion`. To act as a user, use authorization code with PKCE and let the user sign in.
 
 ### Device Code Flow (CLI/headless)
 ```typescript
