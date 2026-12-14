@@ -122,13 +122,13 @@ kiva acl role-queries get --roleQueryId <uuid> --json
 kiva acl role-queries create \
   --roleIds "<role-uuid-1>,<role-uuid-2>" \
   --dataSourceId <ds-uuid> \
-  --query '{"field":"status","operator":"eq","value":"active"}' \
+  --query '{"combinator":"and","rules":[{"field":"status","operator":"=","value":"active"}]}' \
   --restrictionLevel "read-only" \
   --json
 
 # Update
 kiva acl role-queries update --roleQueryId <uuid> \
-  --query '{"field":"status","operator":"in","value":["active","pending"]}' --json
+  --query '{"combinator":"and","rules":[{"field":"status","operator":"in","value":["active","pending"]}]}' --json
 
 # Delete
 kiva acl role-queries delete --roleQueryId <uuid> --json
@@ -136,8 +136,8 @@ kiva acl role-queries delete --roleQueryId <uuid> --json
 
 Key fields:
 - `--roleIds` comma-separated UUIDs — **required** on create.
-- `--query` JSON string of the filter object — **required** on create.
-- `--dataSourceId` scopes the query to one data source (optional — omit for a global filter).
+- `--query` JSON string of the filter **group** — **required** on create. A role query is a group, `{"combinator":"and|or","rules":[…]}`, whose `rules` hold rules (`{field, operator, value}`) or nested groups. A bare rule at the top level (`{"field":…,"operator":…}`) has no `rules`, so it filters nothing. Operators are the ones in the filter reference of **kiva-api-dev** (`=`, `in`, `active_user`, `shared_to_me`, …); `eq`, `neq`, `gt`, `gte`, `lt`, `lte` are read as `=`, `!=`, `>`, `>=`, `<`, `<=`. There is no `{{userId}}` placeholder: to limit rows to the signed-in user's own, use the owner operator, e.g. `{"field":"record_owner","operator":"active_user","filterType":"OWNER"}`.
+- `--dataSourceId` names the data source the query applies to. **Always pass it:** a role query with no data source is applied to no list, so it restricts nothing.
 - `--restrictionLevel` ∈ `hidden | read-only | not-deletable`.
 - `--filterChildRelations` boolean — also apply the filter to child-relation queries.
 
