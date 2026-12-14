@@ -36,7 +36,7 @@ The payload (`ZodSelectQueryPayload`) supports:
 interface ISelectQueryParams {
   columns?: string | null                    // comma-separated column names
   filters?: IQueryFilterGroup | null         // nested AND/OR filter groups
-  filterKeyword?: string | null              // full-text search (case-insensitive; see Turkish note below)
+  filterKeyword?: string | null              // full-text search
   orderBy?: string | object | object[]       // sorting
   limit?: number                             // default: 100
   offset?: number                            // default: 0
@@ -56,10 +56,6 @@ interface ISelectQueryParams {
 **Critical**: Always send `columns`. Without it, only `id` is returned.
 
 ---
-
-### Keyword search and Turkish characters
-
-`filterKeyword` matches words, ignoring case and punctuation (`tolga:` and `Ali-Veli` are searched as `tolga`, `ali`, `veli`). In a tenant whose locale is Turkish or Azerbaijani (`tr_TR`, `az_*`) it also treats `i`, `ı`, `İ` and `I` as the same letter: searching `isparta`, `ISPARTA` or `ısparta` finds a record written `ISPARTA` or `Isparta`. Other tenants keep the plain rule. The search index uses the rule of the tenant's locale: after a tenant changes its locale, a tenant administrator rebuilds the index in the web app, until then the old rule applies. `filterKeyword` is ignored on data sources that have no searchable text label (for example log and queue tables); use `filters` there.
 
 ## Columns
 
@@ -181,7 +177,7 @@ interface IQueryFilterRule {
 `=`, `!=`, `<>`, `>`, `<`, `>=`, `<=`, `between` (value: `[min, max]`)
 
 ### Text
-`like` (with `%` wildcards), `not like`, `starts with`, `ends with`. These also work on columns that do not store text (json, arrays, uuids, numbers, dates): the value is compared as its text form.
+`like` (with `%` wildcards), `not like`, `starts with`, `ends with`
 
 ### Collection
 `in` (array), `not in` (array), `exists`, `contains any` (array), `contains all` (array), `not contains`

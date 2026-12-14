@@ -28,6 +28,7 @@ Body fields (create and update):
 - `Basic Auth is only available for webhooks of type WEBHOOK.`
 - `Basic Auth is off: send auth_type "basic" with the credentials.` (sent `auth_username`/`auth_secret`/`regenerate_auth_secret` while it is off)
 - `Send either auth_secret or regenerate_auth_secret, not both.`
+- `Turning Basic Auth off takes no credentials.` (`auth_type: null` sent with a username, secret or `regenerate_auth_secret`)
 
 ## What the sender does
 

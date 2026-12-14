@@ -472,7 +472,7 @@ Use the `rel_{{relation_field_slug}}/{{field_slug}}` syntax to filter by a paren
 
 **Parameter:** `filterKeyword` — `string | null`
 
-Performs a full-text search across all searchable fields.
+Performs a full-text search across all searchable fields. It matches words, ignoring case and punctuation (`tolga:` and `Ali-Veli` are searched as `tolga`, `ali`, `veli`). In a tenant whose locale is `tr_TR`, `tr_CY`, `az_AZ`, `az_Latn`, `az_Latn_AZ`, `az_Cyrl` or `az_Cyrl_AZ`, it also treats `i`, `ı`, `İ` and `I` as the same letter: `isparta`, `ISPARTA` and `ısparta` all find a record written `ISPARTA`. Other locales keep the plain rule. The search index follows the tenant's locale: after a locale change a tenant administrator rebuilds it in the web app, and until then the old rule applies. `filterKeyword` is ignored on data sources with no searchable text label (log and queue tables); use `filters` there.
 
 ```json
 {
@@ -1522,10 +1522,12 @@ Used for incremental data synchronization, fetching only records modified within
 
 | Operator | Description | Value Type |
 |---|---|---|
-| `like` | Pattern match (case-sensitive) | string with `%` wildcards |
-| `not like` | Negated pattern match | string with `%` wildcards |
-| `starts with` | Starts with value | string |
-| `ends with` | Ends with value | string |
+| `like` | Contains the value (case-insensitive, `ILIKE`; the server wraps the value in `%`) | string |
+| `not like` | Does not contain the value (case-insensitive; empty values count as not containing) | string |
+| `starts with` | Starts with value (case-insensitive) | string |
+| `ends with` | Ends with value (case-insensitive) | string |
+
+`like`, `not like`, `starts with` and `ends with` also work on columns that do not store text (json, arrays, uuids, numbers, dates): the column is compared as its text form.
 
 ### Collection
 

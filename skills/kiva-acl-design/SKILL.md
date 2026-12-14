@@ -230,7 +230,7 @@ Key fields:
 - **`targetType` defaults to `data_source`** on `rules create` — always pass it explicitly when creating non-data-source rules to avoid accidentally creating a `data_source` rule with null FK.
 - **`--allowedOperations` is comma-separated** on the CLI — it becomes a `string[]` in the request. Spaces around commas are stripped.
 - **`--roleIds` is comma-separated** for role queries (same pattern).
-- **`--query` must be a JSON string** for role queries — wrap in single quotes: `--query '{"field":"owner","operator":"eq","value":"{{userId}}"}'`.
+- **`--query` must be a JSON string** for role queries — wrap in single quotes: `--query '{"combinator":"and","rules":[{"field":"record_owner","operator":"active_user","filterType":"OWNER"}]}'`.
 - **Operations are read-only.** You cannot create or modify `core_acl_operation` rows — only a superadmin can. Use `acl operations list` to discover slugs; pass them into `--allowedOperations`.
 - **Hierarchy unit delete rejects units with children.** Delete leaves first, then parents.
 - **Archive ≠ delete.** `rules update --archived true` soft-disables a rule (the row stays and is hidden from normal list results). `rules delete` hard-removes it. Prefer archive when you may want to restore later.

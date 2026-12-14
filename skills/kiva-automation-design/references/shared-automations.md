@@ -47,15 +47,4 @@ The copy is a `CUSTOM` automation of the account with its triggers and nodes. It
 
 ## Sharing from the product's own account
 
-In the product's own account an **Administrator** can share an automation of an app the product provides, or stop sharing it:
-
-```bash
-kiva curl /v1/dev/apps/<appId>/automations/<automationId>/ownership -X PATCH -d '{"ownership":"APP"}'      # share
-kiva curl /v1/dev/apps/<appId>/automations/<automationId>/ownership -X PATCH -d '{"ownership":"CUSTOM"}'   # stop sharing
-```
-
-The list's `ownership_editable` says when this is allowed. `SYSTEM` is set by the platform team, not through this call. Any other account's own `ownership` setting shares with no one.
-
-**Credentials cannot be written into a shared automation.** Its steps are readable in every account that has the app. Creating or updating a step of an `APP`/`SYSTEM` automation, and sharing one, is refused with **400** naming each finding when a step holds a written credential: a credential header (`Authorization`, API-key headers), credentials in a URL (`https://user:pass@host`, `?api_key=`, `?access_token=`), a credential field (`api_key`, `token`, `secret`, `password`) with a written value in a request body, data or field mapping, or a key in a script. Keep credentials in a connection and reference them (`{{connection.api_key}}`). Steps that only work on the account's own data (records, emails, notifications, queries, documents, approvals, AI, waits) are not checked.
-
-A step that uses a connection of the product's account is saved with a `warnings` entry (node writes answer `{ id, warnings? }`): connections belong to one account, so in other accounts that step fails.
+Only the product's own account shares: an **Administrator** there calls `PATCH /v1/dev/apps/<appId>/automations/<automationId>/ownership` with `{"ownership":"APP"}` (share) or `{"ownership":"CUSTOM"}` (stop); the list's `ownership_editable` says when. `SYSTEM` is set by the platform team. Credentials written into a step (credential headers, `user:pass@` or `?api_key=` URLs, `api_key`/`token`/`secret`/`password` values, keys in scripts) are refused with **400** naming each; keep them in a connection (`{{connection.api_key}}`). A step on this account's connection is saved with a `warnings` entry: it fails in other accounts.
