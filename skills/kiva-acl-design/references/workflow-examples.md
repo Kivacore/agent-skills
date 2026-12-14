@@ -94,7 +94,7 @@ kiva acl rules create \
 kiva acl role-queries create \
   --roleIds "$VIEWER_ID" \
   --dataSourceId $CONTACTS_ID \
-  --query '{"combinator":"and","rules":[{"field":"record_owner","operator":"active_user","filterType":"OWNER"}]}' \
+  --query '{"combinator":"and","rules":[{"field":"record_owner","operator":"active_user"}]}' \
   --restrictionLevel "hidden" \
   --json
 # → { data: { id: "019e22cc-...", ... } }

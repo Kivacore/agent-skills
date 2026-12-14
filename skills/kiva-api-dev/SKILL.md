@@ -238,6 +238,6 @@ Read these files when you need detailed information:
 
 - **`references/api-client.md`** — Full RestApiClient API, OAuth2Client (all flows: PKCE, client credentials, device code), token managers, interceptors, error classes, SSE/streaming, file upload/download, HTML to PDF, retry logic
 - **`references/authentication.md`** — @kivacore/signin React provider, useKivaAuth/useKivaClient hooks, hasRole/hasPermission authorization helpers, SignInButton, standalone vs iframe auth modes, env vars, API client access pattern
-- **`references/export-and-import.md`** — list export to xlsx/csv (`query-export`, layout, headers, permission `export_bulk`) and and what the web-app-only file import accepts and reports
+- **`references/export-and-import.md`** — list export to xlsx/csv (`query-export`, layout, headers, permission `export_bulk`) and what the web-app-only file import accepts and reports
 - **`references/data-source-query-guide.md`** — Up-to-date query payload guide: columns, filters, orderBy, pagination, calculations, formulas, child queries, pivots, and operator reference
 - **`references/formula-design-guide-llm.md`** — Up-to-date formula design guide for building and validating `formulas` payloads
