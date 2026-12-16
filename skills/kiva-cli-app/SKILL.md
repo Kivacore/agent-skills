@@ -100,7 +100,7 @@ Sub-resource groups (each list/get/create/update/delete): `models` · `tools` ·
 - A widget is a folder, and the folder's name is the widget's name. `widget.json` at its root has `title`, `description`, `language`, `translations` (by language code, each with `title` and `description`), `size` in cells (`{ "width": 16, "height": 10 }`) and `needs`, the data sources it reads (`["crm.deals"]`, or `[]`).
   - A **data widget** also has `data` in `widget.json`, `{ "kind": "bar-chart", "query": "select …", "config": { … } }`, and no other files.
   - A **code widget** has `entry.tsx` and its other files beside `widget.json`, and no `data`.
-- `publish` replaces the widget of that name; people with a copy are offered the update. With `--create` a name that is taken is refused. It does not try the widget, so see it work on your own canvas first.
+- `publish` replaces the widget of that name; people with a copy are offered the update. With `--create` a name that is taken is refused. It does not try the widget, so see it work on your own canvas first. Every file in the folder goes out, except dotfiles and `node_modules`: the answer lists them and warns of IDs and email addresses in them.
 - People without access to a source in `needs` do not see the widget. Name every source it reads, also those that code reads. Put no secrets and no ids of people or records in it: "my" records are `= tenant.current_user_id()`. MCP tools are refused.
 - `delete` takes it out of the library. Copies on people's canvases stay.
 
