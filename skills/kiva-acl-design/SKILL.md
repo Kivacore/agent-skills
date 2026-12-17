@@ -137,7 +137,7 @@ kiva acl role-queries delete --roleQueryId <uuid> --json
 Key fields:
 - `--roleIds` comma-separated UUIDs — **required** on create.
 - `--query` JSON string of the filter object — **required** on create.
-- `--dataSourceId` scopes the query to one data source (optional — omit for a global filter).
+- `--dataSourceId` the data source the query filters — **required** on create. There is no global role query; create one per data source.
 - `--restrictionLevel` ∈ `hidden | read-only | not-deletable`.
 - `--filterChildRelations` boolean — also apply the filter to child-relation queries.
 
