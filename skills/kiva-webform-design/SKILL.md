@@ -77,6 +77,11 @@ kiva studio get-webform --webformId <id> --json
 kiva studio update-webform --webformId <id> --status 1 --json
 ```
 
+To list forms, pick the endpoint by who reads the result. See [listing webforms](references/webform-model-and-submission.md#listing-webforms):
+
+- `GET /v1/dev/webforms` (what `list-webforms` calls) is the Studio admin list. Each row carries the form's public ID and token (`form_id`, `form_token`, `form_url`, `form_submit_url`), so handle it as a secret. It includes archived forms.
+- `GET /v1/webforms` is a token-free list of live forms for any signed-in member. It has no tokens, form URLs, embed code, or keys. Use it to show or pick forms outside Studio.
+
 Updates are partial. Confirm `name`, `status`, `schema`, `options`, and `tenant_data_source_id` in the returned record. For a bound form, cross-check each question's `sourceFieldId` or slug with `list-fields`. Keep existing slugs and choice IDs stable to preserve response mappings.
 
 ## Test
