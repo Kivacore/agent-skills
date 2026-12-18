@@ -12,6 +12,8 @@ DSQL (KIVA Structured Query Language) is a read-only, PostgreSQL-compatible SQL 
 | Inherited fields | Child sources (`base.task`, `base.event`) expose parent-source (`base.activity`) fields directly |
 | Implicit alias | If no alias is given, DSQL uses the data-source slug; always set explicit aliases |
 
+If an app slug contains hyphens, write them as underscores: app `commerce-suite` is `commerce_suite.order_item`. The schema DDL already uses this form.
+
 ---
 
 ## Schema Discovery Endpoints
