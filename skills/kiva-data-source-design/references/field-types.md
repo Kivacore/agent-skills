@@ -36,9 +36,9 @@ Field `type` values exist in two forms: the **bare** name (`text`, `select`, `re
 | Time span / duration | `duration` (integer) |
 | Star rating 1–5 | `rating` |
 | Auto-incrementing counter | `autonumber`, `identity` (both read-only, no value) |
-| Calendar date | `date` |
-| Date + time | `dateTime` |
-| Time of day | `time` |
+| Calendar date | `date` (default may be `$today`) |
+| Date + time | `dateTime` (default may be `$now`) |
+| Time of day | `time` (default may be `$now`) |
 | Start/end date range | `dateRange` |
 | Yes/no | `checkbox`, `switch` |
 | Pick one option | `select`, `radioGroup` |
