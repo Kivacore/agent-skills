@@ -14,7 +14,7 @@ These are the types a form designer works with day to day, grouped as the studio
 |-------|-------|
 | Text & input | `field-text`, `field-textarea`, `field-email`, `field-url`, `field-phone`, `field-color` |
 | Numbers | `field-number`, `field-money`, `field-percent`, `field-rating`, `field-duration`, `field-currency` |
-| Selection | `field-select`, `field-multiSelect`, `field-tagSelect`, `field-radioGroup`, `field-enum`, `field-status`, `field-approvalStatus` |
+| Selection | `field-select`, `field-multiSelect`, `field-tagSelect`, `field-radioGroup`, `field-status`, `field-approvalStatus` (system tables also have `field-enum`, which no account creates) |
 | Date & time | `field-date`, `field-dateTime`, `field-time`, `field-dateRange` |
 | Toggle | `field-switch`, `field-checkbox` |
 | Visual & media | `field-icon`, `field-avatar`, `field-file`, `field-image` |
@@ -36,7 +36,7 @@ An unsupported or unknown type never crashes the form — it degrades to an empt
 
 | Type(s) | What the data source must provide | Form-side note |
 |---------|-----------------------------------|----------------|
-| `field-select`, `field-multiSelect`, `field-tagSelect`, `field-radioGroup`, `field-enum`, `field-status`, `field-approvalStatus` | Enum options on the field (`enums`, or a tenant enum set) | The form does **not** carry option lists. To change options, edit the field's enums — `kiva studio list-enums` / `update-enums`. |
+| `field-select`, `field-multiSelect`, `field-tagSelect`, `field-radioGroup`, `field-status`, `field-approvalStatus` | Enum options on the field (`enums`, or a tenant enum set) | The form does **not** carry option lists. To change options, edit the field's enums — `kiva studio list-enums` / `update-enums`. |
 | `field-userSelect`, `field-userMultiSelect` | — | Options come from tenant users at runtime. |
 | `field-relation` | `relationDataSourceId` on the field | Without a target the picker has nothing to load. Fix it on the field, not the form. |
 | `field-money` | A companion currency column (`__<slug>_currency`) | Include the money field; the companion is handled by the renderer. |
