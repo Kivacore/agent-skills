@@ -55,7 +55,7 @@ kiva studio create-data-source --appSlug crm \
     --data '{"data_access":"PRIVATE","unit_peer_access":"READ"}' --json
   ```
   `data_access` ∈ `OPEN | PUBLIC_EDIT | PUBLIC_READ | PRIVATE`; `unit_peer_access` ∈ `NONE | READ | EDIT | FULL`. See [references/field-types.md](references/field-types.md#data-access-levels) for what each level grants.
-- Simple data sources ship with built-in static fields you never create yourself (and cannot reuse as slugs): `id`, `name`, `description`, `created_on`, `created_by`, `last_modified_on`, `last_modified_by`, `record_owner`, `followers`, `mentions`, `color`, `icon`, `type`, `parent`, `sort_order`, plus internal columns. The full reserved set is in [references/field-types.md](references/field-types.md#reserved-field-slugs). **`name` already exists as the record title — do not add a `name` field; use it directly.**
+- Simple data sources ship with built-in static fields you never create yourself (and cannot reuse as slugs): `id`, `name`, `description`, `created_on`, `created_by`, `last_modified_on`, `last_modified_by`, `record_owner`, `followers`, `color`, `icon`, `type`, `parent`, `sort_order`, plus internal columns. The full reserved set is in [references/field-types.md](references/field-types.md#reserved-field-slugs). **`name` already exists as the record title — do not add a `name` field; use it directly.**
 
 ### Add fields
 
