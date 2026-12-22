@@ -157,7 +157,7 @@ kiva automation create-node --appSlug shop --automationId AUTO_ID \
 kiva curl "/v1/dev/apps/<appId>/automations/AUTO_ID/nodes/<nodeId>/input-schema" --format json
 ```
 
-Post three payloads to the webhook URL and check the results:
+Post three payloads to the webhook URL and check the results. If the webhook has Basic Auth or signed deliveries, each post must carry them: see [securing-inbound-webhooks.md](securing-inbound-webhooks.md#testing-a-protected-webhook).
 
 | Payload | Expect |
 |---|---|

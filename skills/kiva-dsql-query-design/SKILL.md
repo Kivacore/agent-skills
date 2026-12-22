@@ -40,6 +40,7 @@ Follow in order.
 
 4. **Write the DSQL query.** Follow the rules in [references/dsql-language-reference.md](references/dsql-language-reference.md). Key constraints:
    - Tables are `appSlug.dataSourceSlug` (e.g. `base.task`, `crm.contact`)
+   - If an app slug contains hyphens, write them as underscores: app `commerce-suite` is `commerce_suite.order_item`. The schema DDL already uses this form.
    - Always alias every table; qualify all columns in multi-table queries
    - Bare `*` only when exactly one source is in scope
    - Default limit 100 applies if omitted; max 1000

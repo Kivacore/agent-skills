@@ -33,3 +33,4 @@ Every list/get call accepts a structured query payload:
 - For the complete query payload reference (all parameters, operators, examples), see the **kiva-api-dev** skill's `references/data-source-query-guide.md`.
 - For block formula design (inline expressions and correlated subqueries), see the **kiva-api-dev** skill's `references/formula-design-guide-llm.md`.
 - For DSQL (the read-only logical SQL language) and `dsql ask`, see the **kiva-dsql-query-design** skill.
+  DSQL table names are `appSlug.dataSourceSlug`. If an app slug contains hyphens, write them as underscores: app `commerce-suite` is `commerce_suite.order_item`. The schema DDL already uses this form.

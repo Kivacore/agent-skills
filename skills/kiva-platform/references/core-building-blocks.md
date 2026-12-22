@@ -32,7 +32,7 @@ Every data source is composed of fields. 45+ field types cover all data modeling
 | **Computed** | formula (JSONata expressions), display (read-only computed) |
 | **Workflow** | approvalStatus, taskList, todo |
 | **Advanced** | json, queryBuilder, dynamic, schema, schemaRepeater, locationSelect |
-| **System** | systemEnum, systemBuffer, systemVector, systemTextArray, systemUuidArray |
+| **System** (system tables only; no account can create them) | enum, systemEnum, systemBuffer, systemVector, systemTextArray, systemUuidArray |
 
 ## Enumerations
 

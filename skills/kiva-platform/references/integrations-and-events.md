@@ -15,7 +15,8 @@
 
 ## Webhooks & Events
 
-- Create and manage webhooks with signed verification
+- Create and manage inbound webhooks, protected by a secret URL token plus optional Basic Auth and signed deliveries
+- Signature schemes: Standard Webhooks (default, Svix-compatible), GitHub-style hex HMAC, Shopify-style base64 HMAC, Stripe and Slack; the timestamped ones refuse replays older than 5 minutes. Credentials are write-only and a generated one is shown once. How-to: **kiva-automation-design** → `references/securing-inbound-webhooks.md`
 - Event types: data operations, chat platform messages, collaboration events
 - Public webhook keys for external service integration (AI agent, bot, email, portal, webform)
 - File upload support via webhooks

@@ -36,9 +36,9 @@ Field `type` values exist in two forms: the **bare** name (`text`, `select`, `re
 | Time span / duration | `duration` (integer) |
 | Star rating 1–5 | `rating` |
 | Auto-incrementing counter | `autonumber`, `identity` (both read-only, no value) |
-| Calendar date | `date` |
-| Date + time | `dateTime` |
-| Time of day | `time` |
+| Calendar date | `date` (default may be `$today`) |
+| Date + time | `dateTime` (default may be `$now`) |
+| Time of day | `time` (default may be `$now`) |
 | Start/end date range | `dateRange` |
 | Yes/no | `checkbox`, `switch` |
 | Pick one option | `select`, `radioGroup` |
@@ -64,7 +64,7 @@ Field `type` values exist in two forms: the **bare** name (`text`, `select`, `re
 | JSON-schema-described value(s) | `schema`, `schemaRepeater` |
 | Messaging channel ref | `conversationChannel` |
 
-**System-only types** (`systemEnum`, `systemBuffer`, `systemVector`, `systemTextArray`, `systemUuidArray`) back platform/system data sources — do not use them when authoring app data sources via `studio`.
+**System-only types** (`enum`, `systemEnum`, `systemBuffer`, `systemVector`, `systemTextArray`, `systemUuidArray`) back platform/system data sources only. The API refuses to create them (HTTP 400, "reserved for system tables"). For a list of options use `select` (or `status`, `radioGroup`, `multiSelect`, `tagSelect`): its value is an option id, so the field shows the option's name and color and filters by option. `enum` keeps a word from a system table's fixed list as plain text.
 
 ## Configuration by type
 
@@ -131,7 +131,7 @@ The physical column type per field (`FIELD_DATABASE_TYPES`). Useful for predicti
 
 | Group | Field types | Rule |
 |---|---|---|
-| **UUID** | select, radioGroup, status, relation, enum | Must be a valid UUID — the **enum row ID** (selects/status) or a **record ID** (relation), **not the label**. Lowercased. |
+| **UUID** | select, radioGroup, status, relation | Must be a valid UUID — the **enum row ID** (selects/status) or a **record ID** (relation), **not the label**. Lowercased. |
 | **Numeric** | number, money, duration, rating | Must parse as a number. `rating` = integer 1–5. `duration` = integer. |
 | **Boolean** | checkbox, switch | `"true"`/`"1"` → true, `"false"`/`"0"` → false. |
 | **No default allowed** | formula, list, button, taskList, display, autonumber, identity, approvalStatus, multiSelect, tagSelect, userMultiSelect, userSelect, inlineData, inlineForm, queryBuilder, dynamic, schema, schemaRepeater | Any default is dropped to `null`. |

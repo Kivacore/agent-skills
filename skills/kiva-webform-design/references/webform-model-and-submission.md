@@ -20,7 +20,26 @@ Use `--data` or `--from-file` for the settings below. The dedicated CLI flags ov
 
 - Set `tenantBrandId` and `slug` for a branded address. The brand needs a `workspace_slug`. The form slug is unique within its brand and matches `^[a-z0-9]+(?:[-_][a-z0-9]+)*$`. Check availability with `GET /v1/dev/webforms/slug/availability` using `tenantBrandId`, `slug`, and the optional current `webformId`.
 - `allowedOrigins` lists the exact website origins allowed to submit, such as `https://www.example.com`, with no page path. Studio requires at least one on create. The admin API and CLI allow it to be omitted. Use the relevant Studio origin for the live hosted page, the embed origin for hosted preview, and the website origin for an external embed when using an allowlist. An empty list clears the origin restriction. When using custom CAPTCHA keys, configure the provider for the hostnames on which the widget runs.
+- `trackerServerKey` is write-only. Reads return `tracker_server_key: "***"` when a key is stored and `null` otherwise. Sending `"***"` back on an update keeps the stored key, and a blank value or `null` clears it.
 - Generic public forms use the platform Turnstile by default. Set `captchaProvider` to `turnstile` or `recaptcha_v2` with `captchaSiteKey` and write-only `captchaSecretKey` to use the form's own keys. Set `captchaProvider: null` to restore the platform configuration.
+
+## Listing webforms
+
+| | `GET /v1/dev/webforms` | `GET /v1/webforms` |
+|---|---|---|
+| Caller | Studio access (scope `Architect.Read.All`). `kiva studio list-webforms` calls it | Any signed-in member of the tenant (scope `Webforms.Read.All`) |
+| Rows | Every form, archived ones included with `archived: true` | Live forms only. Archived forms are left out |
+| Secrets | Public ID and token: `form_id`, `form_token`, `form_url`, `form_sandbox_url`, `form_submit_url` | None: no token, form URL, embed code, tracker or CAPTCHA keys |
+| Fields | Admin record without the content blobs (`schema`, `options`, `css`, `metadata`) | `id`, `name`, `slug`, `type`, `status`, `sandbox`, `category`, `tenant_data_source_id`, `workspace` (`{ slug, name }` or `null`), `created_on`, `last_modified_on` |
+| Query | `dataSourceId`, `type`, `keyword`, `includeSubmissionsCount`, `limit` (default 100), `offset` | `dataSourceId`, `type`, `keyword`, `limit` (default 100, max 500), `offset` |
+
+Both return `{ data, meta: { total, limit, offset } }`, newest form first. `keyword` searches the name, ID, category, and slug. `type` is `generic` or `calendar_booking`.
+
+The token-free list gives a form's public address only as `workspace.slug` plus `slug`, which serves the readable `/w/<workspaceSlug>/<formSlug>` page when the form is active. Read a form's token from the admin detail when you need the `/s/<formId>/<formToken>` address.
+
+```bash
+kiva curl "/v1/webforms?type=generic&keyword=lead&limit=20" --format json
+```
 
 ## Publishing and embed
 

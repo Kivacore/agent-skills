@@ -136,8 +136,8 @@ kiva acl role-queries delete --roleQueryId <uuid> --json
 
 Key fields:
 - `--roleIds` comma-separated UUIDs — **required** on create.
-- `--query` JSON string of the filter **group** — **required** on create. A role query is a group, `{"combinator":"and|or","rules":[…]}`, whose `rules` hold rules (`{field, operator, value}`) or nested groups. A bare rule at the top level (`{"field":…,"operator":…}`) has no `rules`, so it filters nothing. Operators are the ones in the filter reference of **kiva-api-dev** (`=`, `in`, `active_user`, `shared_to_me`, …); `eq`, `neq`, `gt`, `gte`, `lt`, `lte` are read as `=`, `!=`, `>`, `>=`, `<`, `<=`. There is no `{{userId}}` placeholder: to limit rows to the signed-in user's own, use the owner operator, e.g. `{"field":"record_owner","operator":"active_user"}`.
-- `--dataSourceId` names the data source the query applies to. **Always pass it:** a role query with no data source is applied to no list, so it restricts nothing.
+- `--query` JSON string of the filter object — **required** on create. It is a group, `{"combinator":"and|or","rules":[…]}`, whose `rules` hold rules (`{field, operator, value}`) or nested groups. A bare rule at the top level (`{"field":…,"operator":…}`) has no `rules`, so it filters nothing. Operators are the ones in the filter reference of **kiva-api-dev** (`=`, `in`, `active_user`, `shared_to_me`, …); `eq`, `neq`, `gt`, `gte`, `lt`, `lte` are read as `=`, `!=`, `>`, `>=`, `<`, `<=`. There is no `{{userId}}` placeholder: to limit rows to the signed-in user's own, use the owner operator, e.g. `{"field":"record_owner","operator":"active_user"}`.
+- `--dataSourceId` the data source the query filters — **required** on create. There is no global role query; create one per data source.
 - `--restrictionLevel` ∈ `hidden | read-only | not-deletable`.
 - `--filterChildRelations` boolean — also apply the filter to child-relation queries.
 

@@ -68,6 +68,7 @@ kiva acl operations list --targetType <type> --json
 | `view_audit_ogs` | View Audit Logs | Read audit trail |
 | `view_usage_analytics` | View Usage Analytics | Read tenant usage stats |
 | `manage_branding` | Manage Branding | Customize tenant branding |
+| `manage_portals` | Manage Portals | Create and change client portals, portal roles, portal users, organizations and invitations, and end portal sessions |
 
 **Typical configurations:**
 - HR admin: `manage_users, manage_teams, manage_organization_hierarchy`

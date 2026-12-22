@@ -35,11 +35,23 @@ The trigger is the event that starts the automation. The **first** trigger is cr
 | A record is removed | `recordDeleted` | `record-deleted` | `--sourceDataSourceId`, `--maxRunPerRecord` |
 | On a schedule | `recurrence` | `recurrence` | see recurrence block below |
 | A connector/app event | `appEvent` | `app-event` | `--dataProviderId`, `--dataProviderWebhookId` (→ keys `core_data_provider_id`, `core_data_provider_webhook_id`) |
-| Inbound HTTP webhook | `webhook` | `webhook` | `--webhookId` **or** `--webhookName` (name auto-creates a `tenant_webhook` of type WEBHOOK; create-only); optional `data.transformer` (JSONata) reshapes the body before nodes see it |
+| Inbound HTTP webhook | `webhook` | `webhook` | `--webhookId` **or** `--webhookName` (name auto-creates a `tenant_webhook` of type WEBHOOK; create-only); optional `data.transformer` (JSONata) reshapes the body before nodes see it. The auto-created webhook accepts any post to its URL: add Basic Auth or signed deliveries with [securing-inbound-webhooks.md](securing-inbound-webhooks.md) |
 | Inbound email | `emailhook` | `emailhook` | `--webhookId` **or** `--webhookName` (auto-creates an EMAIL webhook; create-only) |
 | A webform submission | `webform` | `webform` | `--webformId` (→ `tenant_webform_id`) |
 | A record-view button | `buttonActivation` | `button-activation` | `--sourceDataSourceId`; button label/icon/color via `--data.data` |
 | Manual run | `manualActivation` | `manual-activation` | `--sourceDataSourceId` |
+
+### app-event: one connection only
+
+An `app-event` trigger normally runs for the deliveries of every connection of that provider in the account. To limit it to one connection (for example one store), set `tenant_connection_id` through `--data`:
+
+```bash
+kiva automation create-trigger --appSlug crm --automationId <id> --type app-event \
+  --dataProviderId <provider-id> --dataProviderWebhookId <event-id> \
+  --data '{"tenant_connection_id":"<connection-id>"}' --json
+```
+
+It must be a live connection of this account to the provider of the trigger's event, else **400**. `null` runs it for every connection.
 
 ### recurrence config
 

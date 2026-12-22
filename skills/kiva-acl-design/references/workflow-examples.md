@@ -23,7 +23,7 @@ kiva acl operations list --targetType data_source --json | python3 -c \
 
 kiva acl operations list --targetType settings --json | python3 -c \
   "import sys,json; [print(r['slug']) for r in json.load(sys.stdin)['data']]"
-# → manage_settings manage_users manage_teams ... (11 total)
+# → manage_settings manage_users manage_teams ... (12 total)
 ```
 
 ### Step 3 — Create the roles
@@ -214,3 +214,4 @@ kiva acl rules create \
 | `Update ACL rule payload is empty` | `rules update` called with no flags/data | Pass at least one flag |
 | `Hierarchy unit delete fails` | Unit has child units | Delete children first, then parent |
 | `Provide --roleIds and --query` | `role-queries create` missing required fields | Both are always required on create |
+| `A role query needs a data source` | `role-queries create` without `--dataSourceId` (or an update setting it to null) | Pass the data source the query filters; create one role query per data source |
