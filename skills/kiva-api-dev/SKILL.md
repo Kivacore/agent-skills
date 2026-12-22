@@ -88,7 +88,7 @@ POST   /v1/edge/run/query-export                             — Export a query 
 
 Export (options, limits, permission). Import of records and comments exists in the **web app's wizard only** (the import routes are hidden from the public API and refused for app tokens, and the API has no upload route): [references/export-and-import.md](references/export-and-import.md).
 
-**Data-source scoped tokens.** A token that holds only one data source's own scope (`DS.ReadWrite.<AppDataSource>`, for example `DS.ReadWrite.BaseAtsCandidate`) is accepted on that data source's item routes **and** its file routes. On the file routes such a token reaches only files of that data source (another data source's file answers 404, and a file name that is a path answers 403). Only a token holding `DS.ReadWrite.All` is unrestricted. The 403 applies when a `fileName` containing `/`, `\` or `%` is sent without `fileData`, or with the `isCore` flag.
+**Data-source scoped tokens.** A token that holds only one data source's own scope (`DS.ReadWrite.<AppDataSource>`, for example `DS.ReadWrite.BaseAtsCandidate`) is accepted on that data source's item, comment **and** file routes. On the file routes such a token reaches only files of that data source (another data source's file answers 404, and a file name that is a path answers 403). Only a token holding `DS.ReadWrite.All` is unrestricted. The 403 applies when a `fileName` containing `/`, `\` or `%` is sent without `fileData`, or with the `isCore` flag.
 
 ### System Endpoints (Always Available)
 ```
