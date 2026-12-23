@@ -41,7 +41,21 @@ The trigger is the event that starts the automation. The **first** trigger is cr
 | A record-view button | `buttonActivation` | `button-activation` | `--sourceDataSourceId`; button label/icon/color via `--data.data` |
 | Manual run | `manualActivation` | `manual-activation` | `--sourceDataSourceId` |
 
+### app-event: one connection only
+
+An `app-event` trigger normally runs for the deliveries of every connection of that provider in the account. To limit it to one connection (for example one store), set `tenant_connection_id` through `--data`:
+
+```bash
+kiva automation create-trigger --appSlug crm --automationId <id> --type app-event \
+  --dataProviderId <provider-id> --dataProviderWebhookId <event-id> \
+  --data '{"tenant_connection_id":"<connection-id>"}' --json
+```
+
+It must be a live connection of this account to the provider of the trigger's event, else **400**. `null` runs it for every connection.
+
 ### recurrence config
+
+> **A recurrence trigger reads no data source.** Each run executes the root node once with an empty record (`{}`), even when `--sourceDataSourceId` is set, and a rule on a recurrence root is refused (the job ends `invalid`). To act on rows every day, chain it: recurrence → a `data-source-query` node (the filter) → the node that acts (once per row with `runPerRecord`, or once, gated by a condition `expression` over the query output).
 
 Flags: `--sourceDataSourceId`, `--recurrenceFrequency` (`hour`\|`day`\|`week`\|`month`\|`year`), `--recurrenceInterval` (int ≥1), `--recurrenceMinutes` (one of `0,15,30,45`), `--recurrenceWeekDays` (CSV of `MON`…`SUN`), `--recurrenceMonthDays` (`DAY_OF_MONTH`\|`DAY_OF_WEEK`), `--recurrenceStartDate`/`--recurrenceEndDate` (ISO), `--recurrenceRunAt` (`HH:mm`), `--maxRunPerRecord`. Per-run ordering lives in `--data.data` (`{"ordering":<fieldId>,"sortDir":"ASC|DESC"}`).
 
@@ -149,4 +163,4 @@ module.exports = { openTotal, byStatus }; // → node output.data (plus __meta)
 - **Nested-object casing splits**: `data-source-query` `data` uses camelCase (`filterKeyword`, `runPerRecord`); most other node `data` objects use snake_case (`custom_query_id`, `sender_type`). Match the table.
 - **Webhook/emailhook name auto-creates a webhook** on create only; on update pass `--webhookId`.
 - **`delete-node`/`delete-trigger` are type-independent** routes; create/update are typed. Deletes return 204 (CLI shows `{deleted:true,id}`).
-- **`recurrence_run_at` must match `HH:mm`**; `recurrence_minutes` ∈ `{0,15,30,45}`; `status` ∈ 0–5; numeric bounds as listed above — out-of-range → 422.
+- **`recurrence_run_at` must match `HH:mm`**; `recurrence_minutes` ∈ `{0,15,30,45}`; automation `status` is `1` or `2` (`0` is stored as `2`); numeric bounds as listed above — out-of-range → 422.

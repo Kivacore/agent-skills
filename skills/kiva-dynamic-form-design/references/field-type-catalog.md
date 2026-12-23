@@ -6,29 +6,29 @@ A form does not choose a field's type — the **data source does**. The renderer
 kiva studio list-fields --appSlug crm --dataSourceSlug contact --json
 ```
 
-## Palette types (41)
+## Palette types (36)
 
-These are the types a form designer works with day to day, grouped as the studio palette groups them.
+These are the types a form designer works with day to day, grouped as in the studio palette.
 
 | Group | Types |
 |-------|-------|
 | Text & input | `field-text`, `field-textarea`, `field-email`, `field-url`, `field-phone`, `field-color` |
-| Numbers | `field-number`, `field-money`, `field-percent`, `field-rating`, `field-duration`, `field-currency` |
+| Numbers | `field-number`, `field-money`, `field-rating`, `field-duration`, `field-currency` |
 | Selection | `field-select`, `field-multiSelect`, `field-tagSelect`, `field-radioGroup`, `field-status`, `field-approvalStatus` (system tables also have `field-enum`, which no account creates) |
 | Date & time | `field-date`, `field-dateTime`, `field-time`, `field-dateRange` |
 | Toggle | `field-switch`, `field-checkbox` |
-| Visual & media | `field-icon`, `field-avatar`, `field-file`, `field-image` |
+| Visual & media | `field-icon`, `field-file`, `field-image` |
 | Relation & user | `field-userSelect`, `field-userMultiSelect`, `field-relation`, `field-locationSelect` |
-| Rich content | `field-htmlEditor`, `field-codeEditor`, `field-docEditor`, `field-emailEditor`, `field-adaptiveCard` |
-| Data structure | `field-taskList`, `field-schemaRepeater`, `field-queryBuilder` |
+| Rich content | `field-htmlEditor`, `field-codeEditor`, `field-docEditor`, `field-emailEditor` |
+| Data structure | `field-taskList`, `field-queryBuilder` |
 
-## Other renderable types (27)
+## Other renderable types (21)
 
 Legal on a data source but not offered in the palette — usually system- or schema-owned. Most render through the same dispatcher; put them on a form only when the data source actually has such a field:
 
-`field-password`, `field-display`, `field-markdown`, `field-formula`, `field-relatedField`, `field-code`, `field-button`, `field-identity`, `field-autonumber`, `field-json`, `field-jsonSchema`, `field-jsonata`, `field-handlebars`, `field-dsql`, `field-inlineData`, `field-inlineForm`, `field-list`, `field-todo`, `field-conversationChannel`, `field-dynamic`, `field-schema`, `field-fileStorageFolder`, `field-systemEnum`, `field-systemBuffer`, `field-systemVector`, `field-systemTextArray`, `field-systemUuidArray`
+`field-password`, `field-display`, `field-markdown`, `field-formula`, `field-relatedField`, `field-button`, `field-identity`, `field-autonumber`, `field-json`, `field-jsonSchema`, `field-inlineData`, `field-inlineForm`, `field-list`, `field-todo`, `field-conversationChannel`, `field-fileStorageFolder`, `field-systemEnum`, `field-systemBuffer`, `field-systemVector`, `field-systemTextArray`, `field-systemUuidArray`
 
-**Three of those have no renderer at all** — `field-dsql`, `field-dynamic` and `field-schema` are registered in neither the form-field map nor the value-renderer map. Listing one produces an unsupported field: it is skipped, or shown as a raw value, depending on the host's `unsupportedFieldBehavior`. Do not put them on a form.
+**Not data source field types:** the form components include names such as `field-percent`, `field-avatar`, `field-schemaRepeater` and `field-adaptiveCard`, but a data source field cannot be created with them. A percentage is a `field-number` with `options.formatterOptions.viewMode` = `percent` (or `bar`, `ring`), stored on a 0-100 scale.
 
 An unsupported or unknown type never crashes the form — it degrades to an empty slot or a read-only value row.
 
@@ -41,7 +41,7 @@ An unsupported or unknown type never crashes the form — it degrades to an empt
 | `field-relation` | `relationDataSourceId` on the field | Without a target the picker has nothing to load. Fix it on the field, not the form. |
 | `field-money` | A companion currency column (`__<slug>_currency`) | Include the money field; the companion is handled by the renderer. |
 | `field-rating` | `maxRating` on the field (default 5, max 10) | Not settable per form. |
-| `field-file`, `field-image`, `field-avatar` | — | The host app must supply upload handlers; a form cannot enable uploads on its own. |
+| `field-file`, `field-image` | — | The host app must supply upload handlers; a form cannot enable uploads on its own. |
 | `field-display`, `field-formula`, `field-relatedField`, `field-identity`, `field-autonumber` | — | Read-only by type — the renderer forces it regardless of the form. They render as value rows; never mark them `required`. |
 
 ## Read-only and computed fields
@@ -59,6 +59,6 @@ Because a saved layout switches the renderer to "include read-only fields", list
 `columnSpan` is per node, relative to the grid it sits in (the form's `gridColumns`, or the section's own). Rules of thumb that keep forms readable:
 
 - Long text (`field-textarea`, `field-htmlEditor`, `field-docEditor`, `field-codeEditor`, `field-emailEditor`) → full width.
-- Structural fields (`field-taskList`, `field-schemaRepeater`, `field-queryBuilder`, `field-adaptiveCard`) → full width.
+- Structural fields (`field-taskList`, `field-queryBuilder`) → full width.
 - Short scalars (dates, numbers, switches, selects) → 1 column.
 - `field-locationSelect` and `field-dateRange` → 2 columns when the grid allows.

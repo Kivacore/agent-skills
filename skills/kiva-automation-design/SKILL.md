@@ -36,7 +36,7 @@ A full worked example (record-created → conditional notification + child-recor
 
 Selectors: `--appId | --appSlug` (one of), `--automationId`, `--triggerId`, `--nodeId`. Write commands take `--data '<json>'` or `--from-file ./x.json`; explicit flags merge **over** the JSON. Output: append `--json` (or `--format json`).
 
-> ⚠️ **`automation` has no `slug`.** Automations are addressed only by `--automationId` (grab it from `automation list`/`create`). Enabled/disabled state is the numeric `status` (0–5), not a boolean. Per-trigger and per-node on/off is the `active` boolean.
+> ⚠️ **`automation` has no `slug`.** Automations are addressed only by `--automationId` (grab it from `automation list`/`create`). Enabled/disabled state is the numeric `status`: **1 = on, 2 = off**, not a boolean. Per-trigger and per-node on/off is the `active` boolean.
 
 ### Create an automation
 
@@ -48,7 +48,7 @@ kiva automation create --appSlug crm \
 
 - `--name` and `--triggerType` are **required**. The create call inserts the automation **and** its first trigger in one shot. ⚠️ The **create response is minimal** (`{id}` — no `status`, no `triggers[]`). The trigger and `status:1` are there; **GET the automation to see them**.
 - **`--triggerType` must be the camelCase value** (`recordCreated`, `recordModified`, `recordDeleted`, `recurrence`, `appEvent`, `webhook`, `emailhook`, `webform`, `buttonActivation`, `manualActivation`). ⚠️ **`automation create` does NOT validate or normalize `--triggerType`** — a wrong value like `record-created` is stored **verbatim** (no error) and the trigger silently won't fire. (Verified: kebab `record-created` was saved as `record-created`, not normalized.) The `--type` on `create-trigger`/`create-node` is the **kebab** form (`record-created`) and **is** normalized server-side to the camelCase stored value. So: camelCase for `--triggerType`, kebab for `--type` — and the danger with `--triggerType` is silent corruption, not a 422.
-- `--sourceDataSourceId` on `create` sets the **automation-level** `source_data_source_id` (verified) — the first trigger's own `source_data_source_id` stays null. That's fine for record triggers (they use the automation source); to set a trigger's own source explicitly, add it with `create-trigger --sourceDataSourceId`. `--status` defaults to `1` (enabled); `0–5` valid.
+- `--sourceDataSourceId` on `create` sets the **automation-level** `source_data_source_id` (verified) — the first trigger's own `source_data_source_id` stays null. That's fine for record triggers (they use the automation source); to set a trigger's own source explicitly, add it with `create-trigger --sourceDataSourceId`. `--status` defaults to `1` (on); send `1` (on) or `2` (off). `0` is still accepted and stored as `2`; any other value (`3`, `"1"`, `true`, `null`, `1.5`) is refused with **422** and `status: status must be 1 (on) or 2 (off)`. Only `1` runs.
 
 ### Triggers
 
@@ -110,10 +110,14 @@ Any node, root or chained, can be gated on what the trigger brought in: a webhoo
 - **On a chained node, the trigger's data is `metadata.history[0].record`, not the top level.** A rule `field` can't hold a path, so reach trigger values with a `#FIELD=` marker or an `expression`. Before writing paths, check them against the node's `input-schema` (see the conditions reference).
 - **Validation failures return HTTP 422** (`"Invalid data received for parameters"`), not 400. Service-layer rejections (e.g. external-action schema checks) return 400/404. (See the catalog for the external-action 400/404 rules.)
 - **Unknown JSON keys are NOT rejected** (the API runs `whitelist:false`) — a mistyped `data` key passes validation and is silently ignored. Spell keys exactly (snake_case top-level; some nested `data` objects use camelCase — see catalog).
-- **`status` is an int 0–5, not a boolean.** Per-trigger/per-node enable is the `active` boolean.
+- **`status` is the integer `1` (on) or `2` (off), not a boolean** (anything else is a 422). Per-trigger/per-node enable is the `active` boolean.
 - **`external-action` needs a real `action_type_id`** (a `core_action` of group `externalAction`); internal node types auto-assign their `action_type_id` from the kebab `--type`.
 - **`agent tasks`/`recurring-tasks` ≠ automations.** Scheduling recurring *work* is the `recurrence` trigger here; the `kiva agent tasks` group is unrelated (and currently non-functional).
 - **Validate then test, every time.** Re-read the graph and fire the trigger once. Delete throwaway records/automations you create.
+
+## Shared (product) automations
+
+An automation an account lists may be **shared by its product**: it is read-only there (writes answer 403), and the account can pause it for itself or copy it to customize. Details, endpoints and the product-account side: [references/shared-automations.md](references/shared-automations.md).
 
 ## Validate
 
@@ -141,5 +145,6 @@ Full test playbook is in [references/workflow-examples.md](references/workflow-e
 - **[references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md)** — Every trigger type and action-node type: when to use it, its scalar flags, and its `data`/mapping shape (with key casing). Plus the validation/casing gotchas per type.
 - **[references/conditions-and-trigger-data.md](references/conditions-and-trigger-data.md)**: node conditions and trigger data. Covers the context a node evaluates against (`metadata.history[0]` = trigger), each trigger type's payload shape, query vs memory mode, rule fields vs `#FIELD=`/`#FORMULA=`/`#TEMPLATE=` markers vs JSONata `expression`, in-memory operator limits, `skipped`/`invalid` outcomes, and how to inspect a node's `input-schema`.
 - **[references/securing-inbound-webhooks.md](references/securing-inbound-webhooks.md)**: protecting the webhook a `webhook` trigger listens on: Basic Auth, signed deliveries (`standard-webhooks`, `hmac-hex`, `hmac-base64`, `stripe`, `slack`), write-only and once-shown credentials, replay limits, and how to send a test post that passes them.
+- **[references/shared-automations.md](references/shared-automations.md)**: automations a product shares with its accounts: `read_only`, pause, copy, sharing from the product account, and the credential rule.
 - **[references/workflow-examples.md](references/workflow-examples.md)**: end-to-end worked automations (record trigger + conditional multi-node graph; webhook payload gating root and chained nodes), the validation checklist, and the run/test playbook.
 - **kiva-platform** → `references/automation-and-workflows.md` — the conceptual catalog (what each trigger/node *means*). **kiva-cli-app** — CLI command index; `kiva automation … --help` for exhaustive flags. For `data-source-query`/`custom-query` node payloads and field mappings, see **kiva-api-dev** → `references/data-source-query-guide.md` and `references/formula-design-guide-llm.md`. For the `execute-script` node's in-sandbox SDK (`api.query` DSQL + `api.ds.*` CRUD, injected `record`/`data`), see [references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md#execute-script-in-sandbox-sdk); for `api.query` DSQL syntax see the **kiva-dsql-query-design** skill.
