@@ -178,6 +178,7 @@ Run these reads and check each box.
 - [ ] **Nodes & sequence:** `kiva automation list-nodes --appSlug crm --automationId AUTO_ID --json`
   → every node present with the right `type`; the create-task node's `parent` = the notify node's id (correct order); each `condition` and `dynamic_field_mapping` landed as written.
 - [ ] **Paths resolve in the right context:** on chained nodes, every reference to trigger data goes through `metadata.history[0].record` (in a marker, an `expression`, or a mapping formula), and no rule `field` holds a dotted path. When in doubt, compare against the node's `input-schema`.
+- [ ] **Updates are limited:** every `update-records` node has rules in `target_data_source_condition`. One with `match_all: true` instead was approved by the user, in this conversation or in the editor.
 - [ ] **No needless script:** no `execute-script` node does work a built-in node can do ([replacements](trigger-and-node-catalog.md#replacing-a-script-with-built-in-nodes)). For any script that remains, you can say why.
 - [ ] **No silent drops:** the `data`/mapping you sent reads back intact. (Unknown keys are silently ignored under `whitelist:false`, so a missing key means a typo — re-check casing against the catalog.)
 

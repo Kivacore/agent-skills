@@ -29,7 +29,7 @@ Action nodes are the building blocks of an automation's execution graph. The dev
 - `send-email` — sends an email through a tenant email account or template
 - `send-notification` — pushes an in-app or device notification
 - `create-record` — inserts a record into a target data source
-- `update-records` — updates the matching records in a target data source, at most 10 per execution
+- `update-records` — updates the matching records in a target data source, at most 100 per execution; saving it without a condition needs the user's approval
 - `request-approval` — opens an approval cycle against an input data source
 - `request-input` — collects ad-hoc input from a user via the input data source
 - `http-request` — fires an HTTP request (supports batch mode, transformers, and connection auth)

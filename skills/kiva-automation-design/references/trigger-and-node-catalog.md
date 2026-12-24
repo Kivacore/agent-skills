@@ -62,7 +62,7 @@ A node runs work. Created/updated **by type** (kebab `--type`), deleted type-ind
 | `send-email` | Send an email | base only | `data`: `sender_type` (`system`\|`custom`), `subject`, `from_name`, `reply_to`, `to_other_users[]`, `to_external[]`, `cc`, `bcc`, `files`, `template:{id}`, `sender:{id}`, `custom_template`, `assignees[]`; `field_mapping:{to}`; `input_template:{subject,message}` |
 | `send-notification` | In-app/push notification | base only | `data`: `subject`, `message`, `notify_to`, `notify_users[]`, `assignees[]` |
 | `create-record` | Insert a record | `--targetDataSourceId` | `field_mapping`, `dynamic_field_mapping`, `data` |
-| `update-records` | Update matching records (**at most 10 per execution**, see [Update many records](#update-many-records)) | `--targetDataSourceId`, `--targetDataSourceFieldId` | `target_data_source_condition`, `field_mapping`, `dynamic_field_mapping`, `data` |
+| `update-records` | Update matching records (**at most 100 per execution**, see [Update many records](#update-many-records); needs a condition, see [Updating without a condition](#updating-without-a-condition)) | `--targetDataSourceId`, `--targetDataSourceFieldId` | `target_data_source_condition`, `field_mapping`, `dynamic_field_mapping`, `data` |
 | `request-approval` | Pause for an approval | base only | `data`, `field_mapping`, `input_data_source_id` |
 | `request-input` | Pause for user input | base only | `data`, `field_mapping`, `input_data_source_id` |
 | `http-request` | Call an external API | `--connectionId`, `--connectionAccountId`, `--targetDataSourceId`, `--requestMethod` (`GET`…`DELETE`), `--contentType`, `--customEndpoint`, `--relativeEndpoint`, `--batch`, `--batchSize` (1–10000), `--outputTransformer`, `--batchTransformer`, `--errorTransformer` | `data`, `field_mapping`, `dynamic_field_mapping`, `custom_headers[]` (`{key,value}`, ≤100), `input_transformer`, `pre_action_request`, `post_action_request` |
@@ -102,14 +102,41 @@ One root `update-records` node on the same data source, instead of `api.ds.updat
 
 On a chained node, use `#FIELD=metadata.history[0].record.id`. If the automation watches the data source it writes to, add a `condition` (or `--modifiedColumns` on the trigger) so that its own update does not start it again.
 
+#### Update the records related to the triggering one
+
+One `update-records` node on the related data source, matched by its relation field. For example, to update all contacts of the customer that triggered the automation, target the contacts with this condition:
+
+```json
+{ "target_data_source_condition": { "combinator": "and", "rules": [
+    { "field": "customer", "operator": "=", "value": "#FIELD=id" } ] } }
+```
+
+This updates up to 100 contacts per execution. It has a condition, so it needs no approval.
+
 #### Update many records
 
-`update-records` looks up **at most 10** matching records and gives no error when there are more. Read them first, then update one per row:
+`update-records` updates **at most 100** matching records and gives no error when there are more. When there can be more, read them first, then update one per row:
 
 1. `data-source-query` with `"data": { "columns": "id", "filters": {…}, "limit": 1000, "runPerRecord": true }` (`limit` defaults to 1000).
 2. Its child `update-records`, with the condition `id` `=` `#FIELD=id`.
 
 The same pair with `create-record`, `send-email`, or `send-notification` as the child (list the fields it needs in `columns`) replaces any "loop over the rows and do X" script.
+
+#### Updating without a condition
+
+With a target but no rules, `update-records` would change whichever records it finds first, up to 100 per execution. The API refuses to save that with **400** and `details.path` = `target_data_source_condition`. A node with no target yet can still be saved.
+
+1. Look for the condition that is missing. "All contacts of a customer" or "all open tasks" is a condition, not an update of everything.
+2. If the user does want every record of the data source updated, ask them before you create the node. Name the data source, the fields that will be overwritten, and the limit. For example: "This step has no condition. Every run will overwrite `status` on up to 100 records in Contacts, whichever are found first. Should I create it like this?"
+3. Only after a clear yes, send the approval with the node:
+
+```json
+{ "target_data_source_condition": { "combinator": "and", "rules": [], "match_all": true } }
+```
+
+The approval is for that one target. If the target changes, ask again. A request such as "build the automation" is not an approval, and neither is the error message. If you cannot ask, leave the node out and say so.
+
+The automation editor asks the user the same question before it saves such a step.
 
 #### Count or sum, and write the result back
 
