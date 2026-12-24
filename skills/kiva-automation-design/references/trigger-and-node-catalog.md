@@ -7,8 +7,10 @@ Reference for choosing and configuring KIVA automation triggers and action nodes
 1. [Casing rules (read first)](#casing-rules-read-first)
 2. [Triggers](#triggers)
 3. [Action nodes](#action-nodes)
-4. [Conditions, field mappings & sequencing](#conditions-field-mappings--sequencing)
-5. [Validation & casing gotchas](#validation--casing-gotchas)
+4. [Replacing a script with built-in nodes](#replacing-a-script-with-built-in-nodes)
+5. [`execute-script` in-sandbox SDK](#execute-script-in-sandbox-sdk)
+6. [Conditions, field mappings & sequencing](#conditions-field-mappings--sequencing)
+7. [Validation & casing gotchas](#validation--casing-gotchas)
 
 ## Casing rules (read first)
 
@@ -60,16 +62,16 @@ A node runs work. Created/updated **by type** (kebab `--type`), deleted type-ind
 | `send-email` | Send an email | base only | `data`: `sender_type` (`system`\|`custom`), `subject`, `from_name`, `reply_to`, `to_other_users[]`, `to_external[]`, `cc`, `bcc`, `files`, `template:{id}`, `sender:{id}`, `custom_template`, `assignees[]`; `field_mapping:{to}`; `input_template:{subject,message}` |
 | `send-notification` | In-app/push notification | base only | `data`: `subject`, `message`, `notify_to`, `notify_users[]`, `assignees[]` |
 | `create-record` | Insert a record | `--targetDataSourceId` | `field_mapping`, `dynamic_field_mapping`, `data` |
-| `update-records` | Update matching records | `--targetDataSourceId`, `--targetDataSourceFieldId` | `target_data_source_condition`, `field_mapping`, `dynamic_field_mapping`, `data` |
+| `update-records` | Update matching records (**at most 10 per execution**, see [Update many records](#update-many-records)) | `--targetDataSourceId`, `--targetDataSourceFieldId` | `target_data_source_condition`, `field_mapping`, `dynamic_field_mapping`, `data` |
 | `request-approval` | Pause for an approval | base only | `data`, `field_mapping`, `input_data_source_id` |
 | `request-input` | Pause for user input | base only | `data`, `field_mapping`, `input_data_source_id` |
 | `http-request` | Call an external API | `--connectionId`, `--connectionAccountId`, `--targetDataSourceId`, `--requestMethod` (`GET`…`DELETE`), `--contentType`, `--customEndpoint`, `--relativeEndpoint`, `--batch`, `--batchSize` (1–10000), `--outputTransformer`, `--batchTransformer`, `--errorTransformer` | `data`, `field_mapping`, `dynamic_field_mapping`, `custom_headers[]` (`{key,value}`, ≤100), `input_transformer`, `pre_action_request`, `post_action_request` |
 | `data-source-query` | Read one data source | `--targetDataSourceId` | `data` (camelCase: `columns`, `filterKeyword`, `filters`, `formulas`, `childQueries`, `calculations`, `orderBy`, `limit` 0–100000, `offset`, `fullCount`, `recordId`, `runPerRecord`) |
-| `custom-query` | Run a saved custom query | base only | `data`: `custom_query_id`, `filters`, `limit` (0–50000), `offset`, `runPerRecord` |
+| `custom-query` | Run a saved custom query (joins, counts, sums, grouping) | base only | `data`: `custom_query_id`, `filters`, `limit` (0–50000), `offset`, `runPerRecord` |
 | `generate-document` | Render a file | base only | `data`: `format` (`pdf`\|`csv`\|`excel`\|`markdown`), `fileName`, `template`, `columns`, `pageFormat`, `pageOrientation`, `margins`, `headerTemplate`, `footerTemplate`, `styles` |
 | `ai-prompt` | One LLM call | base only | `data`: `core_ai_model_id`, `systemPrompt`, `userPrompt`, `response_format` (`text`\|`json`), `output_json_schema`, `target_data_source_id`; `dynamic_field_mapping` |
 | `ai-agent` | Invoke a custom agent | base only | `data`: `tenant_ai_agent_id`; `dynamic_field_mapping` |
-| `execute-script` | Run sandboxed JS | base only | `data`: `code`, `language` (`javascript`), `timeoutMs` (1–600000), `memoryMb` (1–4096), `allowNetwork`. The `code` runs with an injected `api`/`record`/`data` SDK — see [in-sandbox SDK](#execute-script-in-sandbox-sdk) below. |
+| `execute-script` | **Last resort:** run sandboxed JS when no node above or below can do the step ([replacements](#replacing-a-script-with-built-in-nodes)) | base only | `data`: `code`, `language` (`javascript`), `timeoutMs` (default 30000; runs are held to 1000–60000 whatever you save), `allowNetwork`. `memoryMb` is accepted but ignored. The `code` runs with an injected `api`/`record`/`data` SDK — see [in-sandbox SDK](#execute-script-in-sandbox-sdk) below. |
 | `wait-for` | Delay the chain | base only | `data`: `delaySeconds` (0–2592000) **or** `delayValue`+`delayUnit` (`seconds`\|`minutes`\|`hours`\|`days`) |
 | `external-action` | Run a connector/core action | `--actionTypeId` (**required**, a `core_action` of group `externalAction`), `--sourceDataSourceId`, `--targetDataSourceId`, `--connectionId`, `--connectionAccountId`, `--webhookId` | `data` (Ajv-validated against the action's `input_json_schema`), `field_mapping`, `dynamic_field_mapping` |
 
@@ -79,7 +81,64 @@ A node runs work. Created/updated **by type** (kebab `--type`), deleted type-ind
 
 `{ "type": <ASSIGNMENT_RULE_TYPE>, "userId"?, "userIds"?[], "fieldSlug"?, "teamId"?, "roleId"?, "unitId"?, "anchorField"?, "includeDescendants"?, "immediateOnly"? }`. `type` is required; the other keys depend on the rule type.
 
+### Replacing a script with built-in nodes
+
+A script node starts a sandbox for every execution, and each `api.*` call in it is an HTTP request back to the KIVA API. The chains below do the same work inside the engine. All payloads go in `--data`.
+
+How rows move between nodes: a child node runs **once per row** of its parent's output. A query node by default hands over **one** object, `{ "data": [rows], "meta": { "count": n } }`, so its child runs once even when nothing was found. With `"runPerRecord": true` it hands over the rows themselves, so its child runs once per row, and not at all for zero rows.
+
+In a formula, a relation, single-select, or user field read from a data source is an object, so write `customer.id`. On a root node, a `"mapping_type": "field"` row takes the id for you.
+
+#### Update the triggering record
+
+One root `update-records` node on the same data source, instead of `api.ds.update(…, record.id, …)`:
+
+```json
+{ "target_data_source_condition": { "combinator": "and", "rules": [
+    { "field": "id", "operator": "=", "value": "#FIELD=id" } ] },
+  "dynamic_field_mapping": [
+    { "parameter_name": "full_name", "mapping_type": "formula", "formula": "first_name & ' ' & last_name" } ] }
+```
+
+On a chained node, use `#FIELD=metadata.history[0].record.id`. If the automation watches the data source it writes to, add a `condition` (or `--modifiedColumns` on the trigger) so that its own update does not start it again.
+
+#### Update many records
+
+`update-records` looks up **at most 10** matching records and gives no error when there are more. Read them first, then update one per row:
+
+1. `data-source-query` with `"data": { "columns": "id", "filters": {…}, "limit": 1000, "runPerRecord": true }` (`limit` defaults to 1000).
+2. Its child `update-records`, with the condition `id` `=` `#FIELD=id`.
+
+The same pair with `create-record`, `send-email`, or `send-notification` as the child (list the fields it needs in `columns`) replaces any "loop over the rows and do X" script.
+
+#### Count or sum, and write the result back
+
+Save the aggregate as a custom query (**kiva-custom-query** skill), filtered to the record:
+
+```sql
+select count(*) as open_count from crm.tasks t
+where t.project = '{{FILTERS.project.value}}' and t.status != 'done'
+```
+
+> Write the value as `'{{FILTERS.<field>.value}}'` in a query that an automation runs. The `{{filter FILTERS.x "col"}}` helper works in reports and `run-custom-query`, but fails in a `custom-query` node with `Missing helper: "filter"`. The value is HTML-escaped, so pass ids, numbers, and dates this way, not free text.
+
+1. Root `custom-query` node: `"data": { "custom_query_id": "<id>", "runPerRecord": true, "filters": { "combinator": "and", "rules": [ { "field": "project", "operator": "=", "value": "#FIELD=id" } ] } }`.
+2. Its child `update-records` on `projects`: condition `id` `=` `#FIELD=metadata.history[0].record.id`, and a mapping row `open_task_count` with the formula `$number(open_count)`.
+
+Use a custom query for this and not `calculations` on `data-source-query`: the API currently refuses a list of calculations on that node (422).
+
+#### Update if it exists, otherwise create
+
+1. `data-source-query` that looks the record up by its key, with `"limit": 1` and **without** `runPerRecord`, so that its children run even when nothing is found.
+2. Two children of that node: `create-record` with `"condition": { "combinator": "and", "rules": [], "expression": "meta.count = 0" }`, and `update-records` with `"expression": "meta.count > 0"`, matching `id` `=` `#FIELD=data[0].id`. Both take their values from `metadata.history[0].record`.
+
+#### Read several related values into one record
+
+Do not fetch them one by one. A root node on a record trigger can map `parent.<relation>.<field>` directly as a formula, for example `parent.customer.tax_number`. For anything wider, use one `custom-query` with joins.
+
 ### `execute-script` in-sandbox SDK
+
+Before you write a script, check [Replacing a script with built-in nodes](#replacing-a-script-with-built-in-nodes). A script whose body is mostly `api.ds.*` calls should be built-in nodes.
 
 The `code` you put in an `execute-script` node runs in a locked-down JS sandbox (no npm imports, no host filesystem or env). Three globals are injected:
 
@@ -96,34 +155,30 @@ The `code` you put in an `execute-script` node runs in a locked-down JS sandbox 
 | `api.ds.update(appSlug, dsSlug, recordId, data)` | Patch a record | the updated record |
 | `api.ds.delete(appSlug, dsSlug, recordId)` | Delete a record | delete result |
 
-**Return output** by assigning `module.exports = {…}` (or `exports.x = …`). It becomes the node's output `data` — merged with a `__meta: { durationMs, stdout, stderr }` block, where `console.log` is captured into `__meta.stdout`. Downstream nodes template that output like any other node's.
+**Return output** by assigning `module.exports = {…}` (or `exports.x = …`). It becomes the node's output `data` — merged with a `__meta: { durationMs, stdout, stderr }` block, where `console.log` is captured into `__meta.stdout`. Downstream nodes template that output like any other node's. It is always **one object**, so a child node runs once, even if the script exports a list. When a script produces a list of new records, it has to insert them itself with `api.ds.create`.
 
 **Network:** with `allowNetwork` unset/`false` (default), only the KIVA API host is reachable — `api.*` works but any other `fetch()` is blocked. Set `allowNetwork: true` in the node `data` to reach external hosts.
 
-**Prefer `api.query` for reads.** One DSQL round-trip can filter/join/aggregate across data sources, versus many `api.ds.list` calls plus JS glue. Reach for `api.ds.*` when you need to write (create/update/delete) or fetch a single record by id. For DSQL syntax (functions, table naming, row limits, rejection rules) see the **kiva-dsql-query-design** skill.
+**Leave reads and writes to other nodes where you can:** a query node before the script, `create-record`/`update-records` after it. When the script itself has to read, prefer `api.query`: one DSQL round-trip can filter/join/aggregate across data sources, versus many `api.ds.list` calls plus JS glue. Use `api.ds.create`/`update` only when the write can't be a following node, and `api.ds.delete` because there is no delete node. For DSQL syntax (functions, table naming, row limits, rejection rules) see the **kiva-dsql-query-design** skill.
 
 **Don't query per record.** `api.query` inside a loop runs a full DSQL query (5-second limit each) once per item: run one query for all of them instead (`where x.project in (…)` with `group by x.project`) and match the rows in JS. A record trigger runs its `custom-query` / `api.query` once for every triggering record, so filter that query to the record (bind its id) rather than recomputing over the whole source each time.
 
-Example — from a `record`-created trigger on `crm.projects`, roll up the project's open tasks with DSQL and write the count back:
+Example: a `crm.bank_imports` record holds a raw MT940 bank statement in `raw_text`. Splitting it into transactions needs a parser that remembers the previous line, which no node or formula does. The script **only parses**; a child `update-records` node stores `entries` and `count` on the import row:
 
 ```javascript
-// `record` is the project row that fired the trigger.
-const { data: byStatus } = await api.query(
-  `select status, count(*) as n
-     from crm.tasks
-    where project = {{ q record.id }} and status != 'done'
-    group by status`,
-  { record },
-);
-const openTotal = byStatus.reduce((sum, r) => sum + Number(r.n), 0);
+// `record` is the import row that fired the trigger.
+const lines = record.raw_text.split(/\r?\n/);
+const entries = [];
+for (const line of lines) {
+  const m = line.match(/^:61:(\d{6})(?:\d{4})?(R?[CD])[A-Z]?(\d+,\d*)/);
+  if (m) entries.push({ date: m[1], sign: m[2], amount: Number(m[3].replace(",", ".")), text: "" });
+  else if (entries.length && !line.startsWith(":6")) entries[entries.length - 1].text += " " + line.replace(/^:86:/, "");
+}
 
-// Write the rollup back onto the triggering project.
-await api.ds.update("crm", "projects", record.id, { open_task_count: openTotal });
-
-module.exports = { openTotal, byStatus }; // → node output.data (plus __meta)
+module.exports = { entries, count: entries.length }; // → node output.data (plus __meta)
 ```
 
-> `{{ q record.id }}` quotes the id as a SQL literal (never string-concatenate untrusted values into `dsql` — use `{{ q … }}`). Use `{{ path }}` (unquoted) only for values you control, e.g. a column name or a numeric literal.
+> In `api.query`, `{{ q record.id }}` quotes the id as a SQL literal (never string-concatenate untrusted values into `dsql` — use `{{ q … }}`). Use `{{ path }}` (unquoted) only for values you control, e.g. a column name or a numeric literal.
 
 ## Conditions, field mappings & sequencing
 

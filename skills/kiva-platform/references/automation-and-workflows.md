@@ -29,7 +29,7 @@ Action nodes are the building blocks of an automation's execution graph. The dev
 - `send-email` — sends an email through a tenant email account or template
 - `send-notification` — pushes an in-app or device notification
 - `create-record` — inserts a record into a target data source
-- `update-records` — bulk-updates records in a target data source (optionally pivoted on a target field)
+- `update-records` — updates the matching records in a target data source, at most 10 per execution
 - `request-approval` — opens an approval cycle against an input data source
 - `request-input` — collects ad-hoc input from a user via the input data source
 - `http-request` — fires an HTTP request (supports batch mode, transformers, and connection auth)
@@ -38,7 +38,7 @@ Action nodes are the building blocks of an automation's execution graph. The dev
 - `generate-document` — renders an HTML/PDF/DOCX template against a record
 - `ai-prompt` — runs a stored prompt against an AI provider
 - `ai-agent` — invokes a KIVA AI agent
-- `execute-script` — runs a sandboxed JavaScript snippet
+- `execute-script` — runs a sandboxed JavaScript snippet. Last resort: it starts a sandbox per execution and reaches data over HTTP, so use the nodes above for record writes, reads, HTTP calls, and conditions (see **kiva-automation-design**)
 - `wait-for` — bridge action that delays the next step. Does no work itself; forwards input data unchanged and queues the next step(s) with `tenant_job_queue.process_after = clock_timestamp() + delaySeconds` so the worker defers execution. Configure via `data.delaySeconds` (integer, ≤ 30 days) or the `data.delayValue` + `data.delayUnit` (`seconds`/`minutes`/`hours`/`days`) pair.
 
 ## Composition Features

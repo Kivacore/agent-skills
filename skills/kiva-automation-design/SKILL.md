@@ -1,6 +1,6 @@
 ---
 name: kiva-automation-design
-description: Design, build, validate, and test a KIVA automation (workflow) end-to-end using the `kiva automation` CLI commands. Use when the user wants to automate a process — fire actions when records are created/modified/deleted, on a schedule, from a webhook/email/webform, or on a button click — and chain action nodes (send email/notification, create/update records, request approval/input, HTTP request, query a data source, generate a document, run an AI prompt/agent, execute a script, wait). Covers picking the right trigger, composing the action-node graph (conditions, field mappings, parent/child sequencing), gating any node — root or chained — on the trigger's incoming data (webhook body, webform answers, inbound email, app event, triggering record) via condition rules, `#FIELD=`/`#FORMULA=`/`#TEMPLATE=` value markers, `metadata.history[0]` and JSONata expressions, and proving it runs. Triggers on "create an automation", "when a record is created/updated do X", "send an email/notification automatically", "schedule a recurring job", "webhook/email trigger", "secure/sign a webhook", "webhook signature/Basic Auth", "only run if the webhook/payload/email has X", "condition on trigger data", "node condition", "approval workflow", "build a workflow", "automation trigger", "action node", `kiva automation create`, `kiva automation create-trigger`, `kiva automation create-node`, or any KIVA automation/workflow design + validation + testing task.
+description: Design, build, validate, and test a KIVA automation (workflow) end-to-end using the `kiva automation` CLI commands. Use when the user wants to automate a process — fire actions when records are created/modified/deleted, on a schedule, from a webhook/email/webform, or on a button click — and chain action nodes (send email/notification, create/update records, request approval/input, HTTP request, query a data source, generate a document, run an AI prompt/agent, wait, or run a script when no built-in node fits). Covers picking the right trigger, choosing built-in nodes over `execute-script`, composing the action-node graph (conditions, field mappings, parent/child sequencing), gating any node — root or chained — on the trigger's incoming data (webhook body, webform answers, inbound email, app event, triggering record) via condition rules, `#FIELD=`/`#FORMULA=`/`#TEMPLATE=` value markers, `metadata.history[0]` and JSONata expressions, and proving it runs. Triggers on "create an automation", "when a record is created/updated do X", "send an email/notification automatically", "schedule a recurring job", "webhook/email trigger", "secure/sign a webhook", "webhook signature/Basic Auth", "only run if the webhook/payload/email has X", "condition on trigger data", "node condition", "approval workflow", "build a workflow", "automation trigger", "action node", `kiva automation create`, `kiva automation create-trigger`, `kiva automation create-node`, or any KIVA automation/workflow design + validation + testing task.
 ---
 
 # KIVA Automation Design
@@ -18,7 +18,7 @@ Follow in order. An automation that hasn't been validated and test-run is not do
    ```
    No session → stop and ask the user to run `kiva auth login`.
 
-2. **Design before issuing commands.** Decide: the **trigger** (which event; which data source it watches), then the **action nodes** in order, each node's **type**, its **condition** (does it run?), and its **field mappings** (what data it writes/sends). Sketch the graph for the user and confirm. See [references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md) to choose types.
+2. **Design before issuing commands.** Decide: the **trigger** (which event; which data source it watches), then the **action nodes** in order, each node's **type**, its **condition** (does it run?), and its **field mappings** (what data it writes/sends). Sketch the graph for the user and confirm. See [references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md) to choose types. Use built-in nodes for every step they can do; `execute-script` is the last resort (see [Built-in nodes first](#built-in-nodes-first)).
 
 3. **Create the automation + its first trigger** (one atomic call — see [Create](#create-an-automation)). You **must** pass a `--triggerType`; the automation cannot exist without one.
 
@@ -31,6 +31,31 @@ Follow in order. An automation that hasn't been validated and test-run is not do
 7. **Test** — trigger the automation for real (create/modify a record, hit the webhook, or run it manually) and confirm the actions happened; then clean up. See [Test](#test).
 
 A full worked example (record-created → conditional notification + child-record creation) with validation and a run is in [references/workflow-examples.md](references/workflow-examples.md). Read it before your first build.
+
+## Built-in nodes first
+
+**Do not use `execute-script` for anything a built-in node can do.** Each script execution starts its own sandbox, and every `api.*` call in it is a separate authenticated HTTP request back to the KIVA API. A built-in node runs directly in the automation engine. It is also visible and editable in Studio, and its output fields are known to the next node.
+
+For each step, take the first row that fits:
+
+| The step needs to… | Use | Not a script that… |
+|---|---|---|
+| Insert a record | `create-record` + `dynamic_field_mapping` | calls `api.ds.create` |
+| Update records, including the triggering one | `update-records` + `target_data_source_condition` | calls `api.ds.update` |
+| Read or look up records | `data-source-query` | calls `api.ds.list` / `api.ds.get` |
+| Join, count, sum, or group | `custom-query` | calls `api.query`, or loops and adds up in JS |
+| Do something for each row found | a query node with `runPerRecord: true`, then the action as its child | loops over rows |
+| Decide whether to run, or branch | `condition` on the node; siblings with complementary conditions | uses `if` / `return` |
+| Calculate, format, or reshape a value | a `formula` mapping row (JSONata), in the node that writes it | only computes values |
+| Send an email or notification, ask for approval or input | `send-email`, `send-notification`, `request-approval`, `request-input` | calls an API to send it |
+| Call an external service | `external-action` if a connector action exists, else `http-request` | uses `fetch` with `allowNetwork` |
+| Create a PDF, CSV, or Excel file; call an LLM; wait | `generate-document`; `ai-prompt` / `ai-agent`; `wait-for` | does it in JS |
+
+Several built-in nodes in a chain are better than one script. "It's shorter as a script" is not a reason to use one.
+
+A script is right only when no node, chain of nodes, condition, or JSONata formula can do the step: for example an algorithm that carries state across rows, parsing an unusual text format, or deleting records (there is no delete node; first ask whether a status or archive field set by `update-records` would do). Then keep the script to that one part, let built-in nodes do the reads and writes around it, and **tell the user why a script was needed**.
+
+If you are changing an automation that already has a script node, check it against this table and suggest the built-in replacement. Ready-made replacements, with the limits to know about: [references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md#replacing-a-script-with-built-in-nodes).
 
 ## Command cheat-sheet
 
@@ -101,6 +126,8 @@ Any node, root or chained, can be gated on what the trigger brought in: a webhoo
 
 ## Critical rules
 
+- **`execute-script` is the last resort.** Record inserts and updates, reads, conditions, value formatting, and HTTP calls all have built-in nodes. See [Built-in nodes first](#built-in-nodes-first).
+- **`update-records` updates at most 10 records per execution**, without an error when more match, and with no `target_data_source_condition` it updates the first 10 it finds. For more, put a query node with `runPerRecord: true` before it and match on `id` ([recipe](references/trigger-and-node-catalog.md#update-many-records)).
 - **`--triggerType` (on `automation create`) is camelCase** (`recordCreated`) and is **not validated** — a wrong value is stored verbatim and silently breaks the trigger (no 422). **`--type` (on `create-trigger`/`create-node`) is kebab-case** (`record-created`) and **is** normalized server-side. Don't cross them.
 - **Create responses are minimal.** `automation create`, `create-trigger`, and `create-node` echo little more than `{id}` — `status`, `triggers[]`, node `type`/`target`/mappings come back null/empty in the *create* response but **are** persisted. Always **GET/list to validate**, never trust the create response's blanks.
 - **An automation is born with its first trigger.** You cannot create a triggerless automation — `--triggerType` is required on `create`.
@@ -122,6 +149,7 @@ After authoring, confirm the graph is exactly what you intended:
 1. `kiva automation get --appSlug <app> --automationId <id> --json` — confirm `name`, `status`, `source_data_source_id`, and the embedded `triggers[]`.
 2. `kiva automation list-triggers --appSlug <app> --automationId <id> --json` — confirm each trigger's `type`, watched data source, and per-type config (`recurrence_*`, `modified_columns`, …).
 3. `kiva automation list-nodes --appSlug <app> --automationId <id> --json` — confirm every node's `name`, `parent` (sequence), `condition`, `data`, and `field_mapping`. ⚠️ Every internal node's `type` reads back as `"action"` (the generic node type) — the specific action identity is the auto-assigned `action_type_id`, not the kebab `--type` you passed. Use `get-node` to confirm `data`/`field_mapping`/`target_data_source_id` landed (the create response omits them).
+4. If the graph has an `execute-script` node, confirm that no built-in node can do its work ([Built-in nodes first](#built-in-nodes-first)).
 
 Detailed "what correct looks like" checklist is in [references/workflow-examples.md](references/workflow-examples.md#validation-checklist).
 
@@ -142,4 +170,4 @@ Full test playbook is in [references/workflow-examples.md](references/workflow-e
 - **[references/conditions-and-trigger-data.md](references/conditions-and-trigger-data.md)**: node conditions and trigger data. Covers the context a node evaluates against (`metadata.history[0]` = trigger), each trigger type's payload shape, query vs memory mode, rule fields vs `#FIELD=`/`#FORMULA=`/`#TEMPLATE=` markers vs JSONata `expression`, in-memory operator limits, `skipped`/`invalid` outcomes, and how to inspect a node's `input-schema`.
 - **[references/securing-inbound-webhooks.md](references/securing-inbound-webhooks.md)**: protecting the webhook a `webhook` trigger listens on: Basic Auth, signed deliveries (`standard-webhooks`, `hmac-hex`, `hmac-base64`, `stripe`, `slack`), write-only and once-shown credentials, replay limits, and how to send a test post that passes them.
 - **[references/workflow-examples.md](references/workflow-examples.md)**: end-to-end worked automations (record trigger + conditional multi-node graph; webhook payload gating root and chained nodes), the validation checklist, and the run/test playbook.
-- **kiva-platform** → `references/automation-and-workflows.md` — the conceptual catalog (what each trigger/node *means*). **kiva-cli-app** — CLI command index; `kiva automation … --help` for exhaustive flags. For `data-source-query`/`custom-query` node payloads and field mappings, see **kiva-api-dev** → `references/data-source-query-guide.md` and `references/formula-design-guide-llm.md`. For the `execute-script` node's in-sandbox SDK (`api.query` DSQL + `api.ds.*` CRUD, injected `record`/`data`), see [references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md#execute-script-in-sandbox-sdk); for `api.query` DSQL syntax see the **kiva-dsql-query-design** skill.
+- **kiva-platform** → `references/automation-and-workflows.md` — the conceptual catalog (what each trigger/node *means*). **kiva-cli-app** — CLI command index; `kiva automation … --help` for exhaustive flags. For `data-source-query`/`custom-query` node payloads and field mappings, see **kiva-api-dev** → `references/data-source-query-guide.md` and `references/formula-design-guide-llm.md`. For replacing scripts with built-in nodes, see [references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md#replacing-a-script-with-built-in-nodes). When a script is really needed, its in-sandbox SDK (`api.query` DSQL + `api.ds.*` CRUD, injected `record`/`data`) is in [references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md#execute-script-in-sandbox-sdk); for `api.query` DSQL syntax see the **kiva-dsql-query-design** skill.
