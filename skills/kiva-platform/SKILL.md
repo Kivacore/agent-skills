@@ -27,6 +27,7 @@ This skill holds the *concepts*. For doing the work, use the dedicated skill:
 | To… | Use skill |
 |---|---|
 | Design a data source (schema, fields, relations, enums, access) | **kiva-data-source-design** |
+| Create an app, or share a finished app with other accounts (its data sources, automations, roles, agents, default records) | **kiva-create-app** |
 | Build an automation (triggers + action-node graph) | **kiva-automation-design** |
 | Build a custom AI agent + its sub-resources | **kiva-agent-design** |
 | Author AI tools the system base agent ("Kiva Agent") calls | **kiva-app-ai-tools** |
