@@ -35,7 +35,7 @@ Follow in order. A role without rules grants nothing useful.
    ```
    The full catalog is in [references/operation-catalog.md](references/operation-catalog.md).
 
-3. **Create roles.** See [Roles](#roles). One role per logical access level (e.g. "Viewer", "Editor", "Admin"). If the role is app-scoped pass `--tenantAppId`.
+3. **Create roles.** See [Roles](#roles). One role per logical access level (e.g. "Viewer", "Editor", "Admin"). If the role is app-scoped pass `--tenantAppId`. A role whose row is `readOnly` is kept elsewhere: give it to members, and add a role of your own beside it for anything more.
 
 4. **Create hierarchy units** (skip if org-chart RLS is not needed). See [Hierarchy Units](#hierarchy-units). Build parent units before children.
 
@@ -60,7 +60,7 @@ kiva acl roles get --roleId <uuid> --json
 # Create a role
 kiva acl roles create --slug "crm-viewer" --name "CRM Viewer" --json
 kiva acl roles create --slug "crm-editor" --name "CRM Editor" \
-  --tenantAppId <app-uuid> --ownership CUSTOM --json
+  --tenantAppId <app-uuid> --json
 
 # Update a role (PATCH — any subset of fields)
 kiva acl roles update --roleId <uuid> --name "CRM Viewer (Read-Only)" --json
@@ -71,11 +71,43 @@ kiva acl roles delete --roleId <uuid> --json
 
 Key fields:
 - `--slug` and `--name` are **required** on create.
-- `--ownership` ∈ `SYSTEM | CUSTOM | APP | USER | PRODUCT` (default `CUSTOM`).
-- `--tenantAppId` scopes the role to a specific app.
-- `--disableLogin` (int 0/1) prevents login when the user only holds this role.
+- **Leave `--ownership` out.** A new role is always `CUSTOM`; any other value answers **400** `ROLE_OWNERSHIP_FIXED`, and so does changing it with `update`. Only a development account shares a role, see [below](#sharing-a-role-with-its-app).
+- The slug is unique in the account, compared without case, archived roles included. **409** `ROLE_SLUG_TAKEN` (`details.role` says who has it) → pick another. **409** `ROLE_SLUG_ARCHIVED` → bring the archived role back with `kiva curl /v1/users/acl/roles/<roleId>/restore -X POST`.
+- `--tenantAppId` files the role under an app of the account or of the platform (400 for any other).
+- `--disableLogin` (int 0/1): sign-in is refused (**403** `ROLE_LOGIN_DISABLED`) when **every** active role of the member has it.
 - `--activitySummaryReportQueryId` points to a custom query UUID for the role's activity summary dashboard.
 - `--data '<json>'` / `--from-file ./payload.json` override individual flags.
+
+### A member's roles add up
+
+A member has one primary role and any number of extra roles, and all of them count together everywhere: rights, row filters, record shares and the `in_role` filter operators. What one role allows, another does not take away. An archived or inactive role grants nothing.
+
+```bash
+kiva curl /v1/users/acl/users/<userId>/roles                                             # the member's roles
+kiva curl /v1/users/acl/users/<userId>/roles -X POST -d '{"roleIds":["<roleId>"]}'         # add, keep the others
+kiva curl /v1/users/acl/users/<userId>/roles/<roleId> -X DELETE                           # take one away
+```
+
+`PUT …/roles` with the same body **replaces** the full set.
+
+### Roles of an installed app
+
+An app can bring its own roles. In the account that installed it they are listed with `ownership: "APP"` and `readOnly: true`:
+
+- **Give them** to members like any other role, as the primary or an extra role. A role of an app that is not installed answers 404.
+- **They cannot be changed here.** Writing the role, its rules, field rules or row filters answers **409** `ROLE_NOT_EDITABLE`. The rules of the platform's own roles are refused the same way; row filters and field rules on platform roles stay the account's to write.
+- What the author changes in the role holds here at once.
+- The role gives rights on its own app and the app's data sources, nothing else. For anything more, give the member a second role of your own. To change what the app's role does, create a role of your own with the rules you want and give that instead.
+- After an uninstall the members keep the role and it grants nothing.
+
+### Sharing a role with its app
+
+In a development account, `kiva curl /v1/users/acl/roles/<roleId>/ownership -X PATCH -d '{"ownership":"APP","owner_product_id":["<productId>"],"tenantAppId":"<appId>"}'` shares one role; the `roles` group of the app's own sharing shares all of its roles (**kiva-create-app**, `references/sharing-an-app.md`).
+
+- **An app's role has rights on that app and on the account's data sources in it, only.** Anything else (a platform list such as contacts, another app, `settings`, `devtools`, `ai`) answers **409** `ROLE_RIGHT_OUTSIDE_APP`, both when the role is shared and when such a right is saved later. Keep those in a separate role. Field rules and row filters are free: they only narrow.
+- **409** `ROLE_SLUG_TAKEN_IN_PRODUCT_TENANTS`: accounts of these products already use the slug. Rename it before sharing.
+- **409** `ROLE_HELD_ELSEWHERE`: members of other accounts hold the role, so it cannot be archived, switched off, unshared or deleted.
+- A row filter on a shared role must not name one of your own users or teams: it matches nobody elsewhere. Use the operators of the signed-in user (`active_user`, …).
 
 ## Hierarchy Units
 
@@ -140,6 +172,23 @@ Key fields:
 - `--dataSourceId` the data source the query filters — **required** on create. There is no global role query; create one per data source.
 - `--restrictionLevel` ∈ `hidden | read-only | not-deletable`.
 - `--filterChildRelations` boolean — also apply the filter to child-relation queries.
+
+### A role query is checked when it is saved
+
+A query that would break every list its members open is refused, not stored. `create` and `update` answer **422** with the first problem and its place, e.g. `query.rules[1].rules[0].operator: "contains" is not a filter operator`. Writes through the generic record routes answer **400** with the same text and need `manage_roles_and_permissions`.
+
+- Refused: a rule without a `field`; an unknown `operator`; `rules` that is not an array of objects; a `combinator` other than `and`/`or`; any `rfield` (the server sets it); groups nested more than 10 deep or holding more than 100 items; a field the data source does not have, or a value of the wrong kind (`query.rules[0]: Invalid filter value for 'id': '=' needs uuid values`). An empty starter row such as `{"field":"id","operator":"=","value":""}` is refused for that reason: fill it in or remove it.
+- `"not": true` on a group turns the group around. Rows where the group cannot be decided (an empty field) then match too.
+- An update that does not widen the row (a rename, a role taken off, the same query sent again) is accepted without a new check.
+
+### What a row filter also covers
+
+The rows a member may see (role queries and the data source's `data_access`) decide more than the list:
+
+- **Search** (`POST /v1/apps/search`) finds only what the lists show.
+- **Files** of a record that is hidden from the member are not listed, and opening one answers 404 `File not found`.
+- **Comments** of such a record are not listed; reading one answers 404, and writing one answers 404 `Record not found`.
+- **AI threads**: a request that names a thread the filters hide from the member answers 404 (see **kiva-agent-design**, "Threads").
 
 ## Operations
 
@@ -236,6 +285,7 @@ Key fields:
 - **Archive ≠ delete.** `rules update --archived true` soft-disables a rule (the row stays and is hidden from normal list results). `rules delete` hard-removes it. Prefer archive when you may want to restore later.
 - **`--targetType` uses underscores** (`data_source`, `ai_tool`), not hyphens.
 - **`--restrictionLevel` for role queries uses hyphens** (`read-only`, `not-deletable`), not underscores.
+- **Rules of an app's role and of the platform's roles are not yours to change** (409 `ROLE_NOT_EDITABLE`): add a role beside them.
 - **Validate then test.** After configuring roles + rules, log in as a user with that role and confirm the access behaves as expected.
 
 ## Validate

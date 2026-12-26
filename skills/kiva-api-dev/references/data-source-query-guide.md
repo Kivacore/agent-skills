@@ -1567,7 +1567,7 @@ Used for incremental data synchronization, fetching only records modified within
 | `not_active_user` | Field does not equal the current user |
 | `in_active_user_scope` | Field is within active user's scope |
 | `not_in_active_user_scope` | Field is outside active user's scope |
-| `in_role` | User has specified role |
+| `in_role` | User has specified role, as the primary or an active extra role |
 | `not_in_role` | User does not have specified role |
 | `in_team` | User is in specified team |
 | `not_in_team` | User is not in specified team |
@@ -1577,6 +1577,8 @@ Used for incremental data synchronization, fetching only records modified within
 | `not_in_unit` | User is not in specified org unit |
 | `in_sub_unit` | User is in sub-unit |
 | `not_in_sub_unit` | User is not in sub-unit |
+
+The value of the role, team and unit operators is one id or an array of ids ("in any of them"). An archived or inactive role has no holders.
 
 ### Record Sharing
 
