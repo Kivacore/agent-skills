@@ -45,7 +45,8 @@ Features/flags: `auto_generate_suggestions`, `document_search`, `support_deep_re
 
 Validated server-side — use exactly these:
 
-- **`ownership`**: `APP` | `CUSTOM` | `PRODUCT` | `SYSTEM` | `USER`. (Flag help wrongly says `SYSTEM|APP|TENANT`.)
+- **`ownership`**: leave it out, so that it is `CUSTOM`. `APP` needs a development account and `SYSTEM`/`PRODUCT`/`USER` the product's own account (403 otherwise). (Flag help wrongly says `SYSTEM|APP|TENANT`.)
+- **`development_status`**: `1` Released | `2` Development | `3` Beta. Only released and beta agents are listed in the accounts that install the app.
 - **`multi_agent_strategy`**: `manual` | `orchestrator` | `router`.
 - **`output_render_type`**: `adaptive_card` | `auto_layout` | `html` | `markdown` | `none` | `schema`.
 - **`output_work_type`**: `add_in` | `agent` | `app` | `chart` | `code` | `custom_query` | `custom_query_sql` | `data` | `data_source` | `deep_research` | `diagram` | `docx` | `docyment` | `formula` | `html` | `html_template` | `image` | `infographic` | `mermaid_diagram` | `pptx` | `record` | `text` | `view` | `xlsx`.

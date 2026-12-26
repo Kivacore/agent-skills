@@ -62,7 +62,7 @@ Type-specific flags (`--secureExecCode`, `--customQuerySqlQuery`, `--customQuery
 
 `--from-file <path>` / `--data '<json>'` send a raw JSON payload (snake_case keys); convenience flags are merged **over** it. **Prefer `--from-file` for anything with JSON schemas, SQL, or code** — it sidesteps shell quoting. JSON-typed flags (`--inputJsonSchema`, `--dataSourceQueryFilters`, …) expect a JSON string when passed inline.
 
-> The endpoint forces `ownership=CUSTOM` and `tenant_app_id`. Platform-managed fields (`group`, `avatar`, `restricted`, `cost`, `development_status`, `core_action_id`, `core_data_provider_id`, `owner_product_id`) are not settable here.
+> The endpoint forces `ownership=CUSTOM` and `tenant_app_id`; a tool becomes `APP` when its app is shared (see [Tools of a shared app](#tools-of-a-shared-app)). Platform-managed fields (`group`, `avatar`, `restricted`, `cost`, `development_status`, `core_action_id`, `core_data_provider_id`, `owner_product_id`) are not settable here.
 
 ## Set the app's agent context
 
@@ -75,6 +75,14 @@ kiva apps set-agent-context --appSlug <slug> --clear                        # re
 ```
 
 Provide **exactly one** of `--value`, `--from-file`, or `--clear`. (This writes `agent_context` via `PATCH /v1/dev/apps/:appId`; `kiva apps update --agentContext` does the same.)
+
+## Tools of a shared app
+
+When a development account shares the app with the `agents` group (**kiva-create-app**, `references/sharing-an-app.md`), its tools are shared too and Kiva Agent offers them in every account that installs the app.
+
+- **A shared tool is readable in all of those accounts, its code included.** A tool with a key written in its headers, URL, query parameters, body or code is refused with **400**, naming the tool and the place, when the app is shared and whenever a shared tool is saved. Remove the key first.
+- Do not put ids of your own account into the tool: a fixed record, user, connection or saved query means nothing in another account. A data source of the app itself, or one every account has, is fine.
+- A shared tool cannot be deleted (**409**), and no endpoint takes it back alone.
 
 ## Authoring checklist
 
