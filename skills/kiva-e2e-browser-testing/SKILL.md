@@ -14,8 +14,8 @@ The loop for proving a KIVA-backed app actually works after you change it: **sig
 ## The e2e loop
 
 ```
-1. Confirm CLI auth, env, tenant     kiva auth who / env which / auth tenants use
-2. Mint an SSO token                 kiva auth sso-session --clientId <appClientId>
+1. Confirm CLI auth, env, tenant     kiva --tenant <n> auth who / env which
+2. Mint an SSO token                 kiva --tenant <n> auth sso-session --clientId <appClientId>
 3. Navigate WITH the token           kiva browser nav "<appUrl>?sso_token=<token>"  → app auto-signs-in
 4. Drive the changed flow            kiva browser snapshot / click / fill / wait
 5. Pull the problems                 kiva browser devtools issues|errors|console --level error
@@ -40,17 +40,18 @@ preview URL, which `kiva browser url` prints (`{ previewUrl, origin }`).
 ### Preconditions
 
 ```bash
-kiva auth who              # you are signed in as the user you want to test as
-kiva env which             # active env points at the SAME backend the app uses
-kiva auth tenants use <n>  # active tenant is the one you want to test against
+kiva --tenant <n> auth who --json  # signed in as the user, and on the tenant, you want to test
+kiva env which                     # active env points at the SAME backend the app uses
 ```
+
+Pass the same `--tenant <n>` when you mint the token, and `--env <id>` on both if the app uses another environment. Leave both out to test on the saved tenant and environment. Unlike `kiva auth tenants use`, they do not switch the user's other terminals. They need CLI 1.6.2 or later; on an older one, use `kiva auth tenants use <n>` and `kiva env use <id>`. If the tenant has no session, ask the user to run `kiva auth tenants use <n>` once.
 
 The app must be configured (its `KivaAuthProvider apiUrl`) against the **same KIVA environment** as the CLI's active env, or the exchange will reject the token.
 
 ### Mint the token
 
 ```bash
-kiva auth sso-session --clientId <appClientId>
+kiva --tenant <n> auth sso-session --clientId <appClientId>
 # optional: --targetOrigin https://app-preview.example.com   (restrict the token to one origin)
 # optional: --scope "<oauth2 scopes>"                          (defaults to the standard login scopes)
 ```

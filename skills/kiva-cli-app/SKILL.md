@@ -19,8 +19,26 @@ kiva <command> --llms                  # machine-readable (LLM) manifest of a co
 - **Flag forms:** `--help` prints flags in kebab-case (`--app-slug`, `--from-file`); the parser also accepts the camelCase schema keys (`--appSlug`, `--fromFile`). Both work.
 - **Selectors are exclusive pairs** — pass exactly one of each; the CLI resolves the other: `--appId | --appSlug`, `--dataSourceId | --dataSourceSlug`, `--fieldId | --fieldSlug`, etc.
 - **Write payloads:** mutating commands take convenience flags **and/or** `--data '<json>'` / `--from-file <path.json>`. Explicit flags merge over the JSON. Complex objects (nested `data`, `field_mapping`, schemas, conditions) must go through `--data`/`--from-file`.
-- **Settings scope & sessions:** settings live in a project-local `./.kiva/` folder (ancestor-resolved from cwd); `-g`/`--global` uses `~/.kiva/`. Auth and the active tenant are per-scope.
+- **Settings scope & sessions:** sign-ins, the active tenant and the active environment come from the nearest `.kiva/` folder with settings, from the current folder up to the home directory, else from the shared `~/.kiva/`. `--local` forces `./.kiva/` and `-g`/`--global` forces `~/.kiva/`. `kiva env which` shows which settings are in use.
+- **Tenant and environment per command:** see [Choosing the tenant and environment](#choosing-the-tenant-and-environment). Prefer `--tenant` and `--env` over switching the saved choice.
 - **Escape hatch:** `kiva curl <path> [-X .. -d .. -G]` sends an authenticated request to any API path — use it for endpoints without a dedicated command (e.g. template render, webform items). For complex reads, pass query params as one JSON object with `-G -d '{...}'` (URL-encoded for you).
+
+## Choosing the tenant and environment
+
+Requires CLI 1.6.2 or later (`kiva --version`; `kiva update` upgrades). Older versions reject `--tenant` and `--env` as unknown, and **silently ignore** `KIVA_TENANT` and `KIVA_ENV`, so check the version before relying on the variables. If you cannot update, use `kiva auth tenants use <no>` and `kiva env use <id>`, and tell the user that this changes their saved choice.
+
+```bash
+kiva --tenant 1001 ds list crm lead    # this command only; tenant number or ID
+kiva --env beta apps list              # this command only; environment ID or name
+export KIVA_TENANT=1001 KIVA_ENV=beta  # every command in this shell
+```
+
+- **Use these instead of `kiva auth tenants use` and `kiva env use`** unless the user asked to change their default. Those two save the choice for every terminal, folder and agent that shares the settings.
+- **If each of your commands runs in a new shell**, an `export` does not carry over: pass the flags on every command.
+- **What wins:** tenant: `--tenant`, `KIVA_TENANT`, the saved tenant. Environment: `--env`, `KIVA_API_BASE_URL` (an `https://` URL), `KIVA_ENV`, the saved environment, `live`.
+- **Sign-ins are separate** per environment and per tenant. If a tenant has no session, the command stops with an error and does not fall back to the saved tenant. Ask the user to run `kiva auth tenants use <no>` once (it can open a browser sign-in and also makes that tenant the saved one), or `kiva --env <id> auth login` for an environment.
+- **Before writing data**, confirm the target: `kiva --tenant 1001 auth who --json` returns the tenant in `context`, and `kiva env which` shows the environment and, as `source`, what selected it.
+- **Agents inherit the choice:** `kiva work --tenant 1001 --env beta` keeps the agent and the `kiva` commands it runs on both.
 
 ## Command index
 
