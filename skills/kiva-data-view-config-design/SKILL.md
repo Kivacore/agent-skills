@@ -9,7 +9,7 @@ A **data view** is a saved, named configuration over a single data source's reco
 
 Author views with `kiva studio *-data-view`, then **validate** (read back) and **test** (confirm the saved JSON unpacks to the intended grid state). An unvalidated view is not done.
 
-For the schema being viewed see **kiva-data-source-design**; for the React grid that renders views see **kiva-data-grid-page-design**; for full CLI flag reference see **kiva-cli-app**.
+For the schema being viewed see **kiva-data-source-design**; for the React grid that renders views see **kiva-data-grid-page-design** (from `kivacore/design-skills`, installed separately; without it, use **kiva-app-dev-react**); for full CLI flag reference see **kiva-cli-app**.
 
 ## Critical model: opaque JSON blobs with packed sub-keys
 

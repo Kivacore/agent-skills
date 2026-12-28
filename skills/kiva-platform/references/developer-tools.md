@@ -22,7 +22,7 @@
 - Docs (`docspace`): docbook and doc CRUD (`docspace docbooks`, `docspace docs`) — list (own, shared, archived, by docbook), get, create, update (including the doc's JSON content and archiving), share with users, delete; doc comments (`docspace comments`): list, get, create (replies, assignment), update, resolve, delete
 - Agent runtime & dev tooling: the Kiva Work Agent and Kiva Coding Agent (`work`/`code`), agent bridge server (`server`), browser automation (`browser`), repo knowledge graph (`knowledge`), project plan graph (`project-plan`), and release management (`release`)
 - Self-maintenance: `kiva update` installs the latest CLI (interactive terminals are required to update before running commands), and `kiva agent-skills status|install|update` manages the per-folder install of these skills
-- Multi-account, multi-tenant session management; named environments (not `API_BASE_URL`); OpenAPI discovery with caching and fallback generation (endpoints come with their `$ref` parameters and schemas written out; search covers query parameters)
+- Multi-account, multi-tenant session management: one sign-in per account and tenant shared by all folders, each folder on its own account and tenant (CLI 1.7.0), and `auth tenants list` for every tenant the user belongs to; named environments (not `API_BASE_URL`); OpenAPI discovery with caching and fallback generation (endpoints come with their `$ref` parameters and schemas written out; search covers query parameters)
 
 For the full CLI command index, see the **kiva-cli-app** skill (and `kiva <cmd> --help` for flags).
 

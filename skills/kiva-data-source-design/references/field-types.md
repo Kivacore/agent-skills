@@ -145,7 +145,7 @@ These slugs are built-in static columns on every simple data source and are **re
 ```
 id, name, description, autonumber_id, created_on, created_by,
 last_modified_on, last_modified_by, followers, record_owner,
-color, icon, data, docyment, type, tenant_id, tenant_data_source_id,
+color, icon, data, docyment, tenant_id, tenant_data_source_id,
 parent, parent_data_source_id, parent_record_id, editor_view_id,
 sort_order, cursor_date, tenant_webform_id
 ```

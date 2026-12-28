@@ -44,6 +44,8 @@ This skill holds the *concepts*. For doing the work, use the dedicated skill:
 | Drive everything from the terminal (auth, ds, studio, automation, agent, …) | **kiva-cli-app** |
 | Build a React app on KIVA (collections, grids, forms) | **kiva-app-dev-react**, **kiva-data-grid-page-design**, **kiva-record-detail-form-design** |
 
+**kiva-data-grid-page-design** and **kiva-record-detail-form-design** are not part of this repo. They come from `kivacore/design-skills`: install them with `npx skills add kivacore/design-skills`, if the user agrees. Without them, use **kiva-app-dev-react**.
+
 ## Capability areas (concepts)
 
 ### Querying & Data Operations
