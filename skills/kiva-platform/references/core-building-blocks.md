@@ -21,7 +21,7 @@ Every data source is composed of fields. 45+ field types cover all data modeling
 |---|---|
 | **Text** | text, textarea, email, phone, URL, color, icon, display |
 | **Rich content** | document editor, HTML editor, email editor, code editor |
-| **Numeric** | number, money, currency, duration, rating, autonumber, identity |
+| **Numeric** | number (also shows percentages: view mode `percent`, `bar` or `ring`, values 0-100), money, currency, duration, rating, autonumber, identity |
 | **Date & time** | date, dateTime, time, dateRange |
 | **Boolean** | checkbox, switch |
 | **Selection** | select, multiSelect, tagSelect, status, radioGroup |
@@ -31,7 +31,7 @@ Every data source is composed of fields. 45+ field types cover all data modeling
 | **Files** | file, image, fileStorageFolder |
 | **Computed** | formula (JSONata expressions), display (read-only computed) |
 | **Workflow** | approvalStatus, taskList, todo |
-| **Advanced** | json, queryBuilder, dynamic, schema, schemaRepeater, locationSelect |
+| **Advanced** | json, queryBuilder, locationSelect |
 | **System** (system tables only; no account can create them) | enum, systemEnum, systemBuffer, systemVector, systemTextArray, systemUuidArray |
 
 ## Enumerations

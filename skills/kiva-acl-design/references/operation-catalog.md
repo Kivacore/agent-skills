@@ -20,7 +20,7 @@ kiva acl operations list --targetType <type> --json
 | `create_bulk` | Create Bulk Records | Mass import / batch create |
 | `delete_bulk` | Delete Bulk Records | Batch delete |
 | `export` | Export Record | Export a single record (PDF/Excel/CSV) |
-| `export_bulk` | Export Bulk Records | Bulk export |
+| `export_bulk` | Export Bulk Records | Bulk export; a list export (`query-export`) needs `view` **and** `export_bulk` (`export` alone is not enough) |
 | `print` | Print Record | Print a single record |
 | `print_bulk` | Print Bulk Records | Batch print |
 | `import` | Import | Import records from file |

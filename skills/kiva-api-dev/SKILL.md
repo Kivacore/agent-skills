@@ -81,6 +81,15 @@ DELETE /v1/apps/{appSlug}/data-sources/{slug}/items          — Delete many (bo
 
 Endpoints exist only if the data source is defined in the tenant. Check the tenant's OpenAPI spec at `GET /v1/api/openapi.json`.
 
+```
+GET    /v1/apps/{appSlug}/data-sources/{slug}                — Metadata; `data.allowedOperations` lists the operations the caller may run (view, edit, export_bulk, …); `?expand=fields,enums`
+POST   /v1/edge/run/query-export                             — Export a query result to xlsx/csv (file answer)
+```
+
+Export (options, limits, permission). Import of records and comments exists in the **web app's wizard only** (the import routes are hidden from the public API and refused for app tokens, and the API has no upload route): [references/export-and-import.md](references/export-and-import.md).
+
+**Data-source scoped tokens.** A token that holds only one data source's own scope (`DS.ReadWrite.<AppDataSource>`, for example `DS.ReadWrite.BaseAtsCandidate`) is accepted on that data source's item, comment **and** file routes. On the file routes such a token reaches only files of that data source (another data source's file answers 404, and a file name that is a path answers 403). Only a token holding `DS.ReadWrite.All` is unrestricted. The 403 applies when a `fileName` containing `/`, `\` or `%` is sent without `fileData`, or with the `isCore` flag.
+
 ### System Endpoints (Always Available)
 ```
 GET    /v1/users          — List users
@@ -229,5 +238,6 @@ Read these files when you need detailed information:
 
 - **`references/api-client.md`** — Full RestApiClient API, OAuth2Client (all flows: PKCE, client credentials, device code), token managers, interceptors, error classes, SSE/streaming, file upload/download, HTML to PDF, retry logic
 - **`references/authentication.md`** — @kivacore/signin React provider, useKivaAuth/useKivaClient hooks, hasRole/hasPermission authorization helpers, SignInButton, standalone vs iframe auth modes, env vars, API client access pattern
+- **`references/export-and-import.md`** — list export to xlsx/csv (`query-export`, layout, headers, permission `export_bulk`) and what the web-app-only file import accepts and reports
 - **`references/data-source-query-guide.md`** — Up-to-date query payload guide: columns, filters, orderBy, pagination, calculations, formulas, child queries, pivots, and operator reference
 - **`references/formula-design-guide-llm.md`** — Up-to-date formula design guide for building and validating `formulas` payloads

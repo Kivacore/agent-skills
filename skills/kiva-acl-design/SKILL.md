@@ -122,13 +122,13 @@ kiva acl role-queries get --roleQueryId <uuid> --json
 kiva acl role-queries create \
   --roleIds "<role-uuid-1>,<role-uuid-2>" \
   --dataSourceId <ds-uuid> \
-  --query '{"field":"status","operator":"eq","value":"active"}' \
+  --query '{"combinator":"and","rules":[{"field":"status","operator":"=","value":"active"}]}' \
   --restrictionLevel "read-only" \
   --json
 
 # Update
 kiva acl role-queries update --roleQueryId <uuid> \
-  --query '{"field":"status","operator":"in","value":["active","pending"]}' --json
+  --query '{"combinator":"and","rules":[{"field":"status","operator":"in","value":["active","pending"]}]}' --json
 
 # Delete
 kiva acl role-queries delete --roleQueryId <uuid> --json
@@ -136,7 +136,7 @@ kiva acl role-queries delete --roleQueryId <uuid> --json
 
 Key fields:
 - `--roleIds` comma-separated UUIDs — **required** on create.
-- `--query` JSON string of the filter object — **required** on create.
+- `--query` JSON string of the filter object — **required** on create. It is a group, `{"combinator":"and|or","rules":[…]}`, whose `rules` hold rules (`{field, operator, value}`) or nested groups. A bare rule at the top level (`{"field":…,"operator":…}`) has no `rules`, so it filters nothing. Operators are the ones in the filter reference of **kiva-api-dev** (`=`, `in`, `active_user`, `shared_to_me`, …); `eq`, `neq`, `gt`, `gte`, `lt`, `lte` are read as `=`, `!=`, `>`, `>=`, `<`, `<=`. There is no `{{userId}}` placeholder: to limit rows to the signed-in user's own, use the owner operator, e.g. `{"field":"record_owner","operator":"active_user"}`.
 - `--dataSourceId` the data source the query filters — **required** on create. There is no global role query; create one per data source.
 - `--restrictionLevel` ∈ `hidden | read-only | not-deletable`.
 - `--filterChildRelations` boolean — also apply the filter to child-relation queries.
@@ -230,7 +230,7 @@ Key fields:
 - **`targetType` defaults to `data_source`** on `rules create` — always pass it explicitly when creating non-data-source rules to avoid accidentally creating a `data_source` rule with null FK.
 - **`--allowedOperations` is comma-separated** on the CLI — it becomes a `string[]` in the request. Spaces around commas are stripped.
 - **`--roleIds` is comma-separated** for role queries (same pattern).
-- **`--query` must be a JSON string** for role queries — wrap in single quotes: `--query '{"field":"owner","operator":"eq","value":"{{userId}}"}'`.
+- **`--query` must be a JSON string** for role queries — wrap in single quotes: `--query '{"combinator":"and","rules":[{"field":"record_owner","operator":"active_user"}]}'`.
 - **Operations are read-only.** You cannot create or modify `core_acl_operation` rows — only a superadmin can. Use `acl operations list` to discover slugs; pass them into `--allowedOperations`.
 - **Hierarchy unit delete rejects units with children.** Delete leaves first, then parents.
 - **Archive ≠ delete.** `rules update --archived true` soft-disables a rule (the row stays and is hidden from normal list results). `rules delete` hard-removes it. Prefer archive when you may want to restore later.

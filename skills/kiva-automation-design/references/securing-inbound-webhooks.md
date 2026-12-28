@@ -42,7 +42,7 @@ The answer (under `data`) holds, besides `id`, `name`, `type` and `url`:
 | `has_auth_secret` | whether a Basic Auth password is set; the password itself is never returned |
 | `signature_scheme` | how deliveries are signed, or `null` when they are not checked |
 | `has_signing_key` | whether a signing key is set; the key itself is never returned |
-| `signature_param`, `encryption_method` | the header and hash of the `hmac-*` schemes |
+| `signature_param`, `encryption_method` | the header and hash of the `hmac-*` schemes; `signature_param` can also rename the `stripe` or `slack` signature header |
 
 Credentials are **write-only**. A password or key the server generates is returned **once**, in the answer of the request that generated it (`auth_secret`, `signing_key`). Hand it to the user to configure in the sender. Never write it into a repository, a log, or a record. If it is lost, regenerate it.
 
@@ -52,7 +52,7 @@ All changes below are a `PATCH` of the webhook:
 kiva curl -X PATCH /v1/dev/webhooks/<webhook-id> -d '{ ... }' --format json
 ```
 
-The same fields are accepted when creating a webhook with `kiva curl -X POST /v1/dev/webhooks -d '{"name":"...", ...}'`.
+Writing webhooks needs the scope `Architect.ReadWrite.All`; reading needs `Architect.Read.All`. The same fields are accepted when creating a webhook with `kiva curl -X POST /v1/dev/webhooks -d '{"name":"...", ...}'`.
 
 ## Basic Auth
 
@@ -64,7 +64,7 @@ The same fields are accepted when creating a webhook with `kiva curl -X POST /v1
 | `{"regenerate_auth_secret": true}` | Generates a new password, shown once. |
 | `{"auth_type": null}` | Turns it off and clears the username and password. |
 
-The username is 1-128 characters with no colon. The sender sends `Authorization: Basic base64(username:password)`. A missing or wrong header answers `401`.
+The username is 1-128 characters with no colon or control characters. A password of your own is 16-256 characters. `regenerate_auth_secret` cannot be sent together with `auth_secret`, and `"auth_type": null` takes no credentials. The sender sends `Authorization: Basic base64(username:password)`. A missing or wrong header answers `401`, with the same message as any other failed webhook lookup, so the answer does not say which check failed. The `Authorization` header is not kept in the stored delivery, in the headers the nodes see, or in logs. A change takes effect at once: update the sender before you regenerate.
 
 ## Signed deliveries
 
@@ -78,7 +78,7 @@ The username is 1-128 characters with no colon. The sender sends `Authorization:
 | `stripe` | Stripe | `Stripe-Signature: t=…,v1=…` | **pasted**: Stripe issues the `whsec_…` secret |
 | `slack` | Slack | `X-Slack-Signature: v0=…` and `X-Slack-Request-Timestamp` | **pasted**: Slack issues the signing secret |
 
-For the two `hmac-*` schemes, also set the header and hash: `signature_param` (for example `"x-hub-signature-256"` for GitHub, `"x-shopify-hmac-sha256"` for Shopify) and `encryption_method` (`"sha256"` or `"sha1"`). The other schemes ignore them.
+For the two `hmac-*` schemes, also set the header and hash: `signature_param` (for example `"x-hub-signature-256"` for GitHub, `"x-shopify-hmac-sha256"` for Shopify) and `encryption_method` (`"sha256"` or `"sha1"`). `stripe` and `slack` read their usual headers (the table above) unless `signature_param` names another one; for `slack`, `signature_timestamp_param` does the same for the timestamp header. They ignore `encryption_method`, and `standard-webhooks` ignores all three.
 
 `stripe`, `slack` and `standard-webhooks` sign a timestamp too: a delivery more than 5 minutes away from the server clock is refused, so a captured delivery cannot be replayed later. The `hmac-*` schemes carry no timestamp and **cannot** stop replays: an exact copy of a valid delivery is accepted again. If the payload drives something that must not run twice, make the automation idempotent (for example, look the record up by the sender's event id before creating it).
 

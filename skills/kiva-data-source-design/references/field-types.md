@@ -29,8 +29,9 @@ Field `type` values exist in two forms: the **bare** name (`text`, `select`, `re
 | Rich text / WYSIWYG HTML | `htmlEditor` (companion `_html`) |
 | Designed email body | `emailEditor` (companion `_html`) |
 | Collaborative document | `docEditor` |
-| Source code with syntax | `codeEditor`, `code` |
+| Source code with syntax | `codeEditor` |
 | Whole number / decimal | `number` |
+| Percentage | `number` with `options.formatterOptions.viewMode` = `percent` (or `bar`, `ring`); stored on a 0-100 scale (15 means 15 %) |
 | Money amount (+ currency) | `money` (companion `_currency`) |
 | Currency code selector | `currency` |
 | Time span / duration | `duration` (integer) |
@@ -60,8 +61,6 @@ Field `type` values exist in two forms: the **bare** name (`text`, `select`, `re
 | Geographic location | `locationSelect` |
 | Arbitrary JSON blob | `json` |
 | Saved query definition | `queryBuilder` |
-| Dynamic/runtime-shaped value | `dynamic` |
-| JSON-schema-described value(s) | `schema`, `schemaRepeater` |
 | Messaging channel ref | `conversationChannel` |
 
 **System-only types** (`enum`, `systemEnum`, `systemBuffer`, `systemVector`, `systemTextArray`, `systemUuidArray`) back platform/system data sources only. The API refuses to create them (HTTP 400, "reserved for system tables"). For a list of options use `select` (or `status`, `radioGroup`, `multiSelect`, `tagSelect`): its value is an option id, so the field shows the option's name and color and filters by option. `enum` keeps a word from a system table's fixed list as plain text.
@@ -97,7 +96,7 @@ Most simple types (`text`, `email`, `number`, `date`, `checkbox`, …) need only
 
 ### Nested data — `inlineData`, `inlineForm`
 - Stored as `jsonb`. `inlineData` = array of sub-rows; `inlineForm` = a single nested object. **No default value.**
-- Shape is described via `options` (and may use `schema`/`schemaRepeater` for typed sub-fields).
+- Shape is described via `options`.
 
 ### Files — `file`, `image`, `fileStorageFolder`
 - Stored as `jsonb` metadata referencing storage objects. Upload record files with `kiva ds files upload` when testing.
@@ -114,14 +113,14 @@ The physical column type per field (`FIELD_DATABASE_TYPES`). Useful for predicti
 
 | DB type | Field types |
 |---|---|
-| `text` | text, textarea, email, phone, url, color, icon, display, markdown, password, relatedField, htmlEditor, emailEditor, codeEditor, code, formula, currency, button, enum, systemEnum |
+| `text` | text, textarea, email, phone, url, color, icon, display, markdown, password, relatedField, htmlEditor, emailEditor, codeEditor, formula, currency, button, enum, systemEnum |
 | `numeric` | money, number |
 | `int` | duration, rating, identity, autonumber |
 | `boolean` | checkbox, switch |
 | `uuid` | relation, select, radioGroup, status, userSelect |
 | `uuid[]` | multiSelect, tagSelect, userMultiSelect, systemUuidArray |
 | `date` / `timestamptz` / `time` / `tstzrange` | date / dateTime / time / dateRange |
-| `jsonb` | list, json, file, image, docEditor, conversationChannel, inlineData, inlineForm, taskList, todo, approvalStatus, locationSelect, queryBuilder, dynamic, schema, schemaRepeater, fileStorageFolder |
+| `jsonb` | list, json, file, image, docEditor, conversationChannel, inlineData, inlineForm, taskList, todo, approvalStatus, locationSelect, queryBuilder, fileStorageFolder |
 | `text[]` | systemTextArray |
 | `bytea` / `vector` | systemBuffer / systemVector |
 
@@ -134,7 +133,7 @@ The physical column type per field (`FIELD_DATABASE_TYPES`). Useful for predicti
 | **UUID** | select, radioGroup, status, relation | Must be a valid UUID — the **enum row ID** (selects/status) or a **record ID** (relation), **not the label**. Lowercased. |
 | **Numeric** | number, money, duration, rating | Must parse as a number. `rating` = integer 1–5. `duration` = integer. |
 | **Boolean** | checkbox, switch | `"true"`/`"1"` → true, `"false"`/`"0"` → false. |
-| **No default allowed** | formula, list, button, taskList, display, autonumber, identity, approvalStatus, multiSelect, tagSelect, userMultiSelect, userSelect, inlineData, inlineForm, queryBuilder, dynamic, schema, schemaRepeater | Any default is dropped to `null`. |
+| **No default allowed** | formula, list, button, taskList, display, autonumber, identity, approvalStatus, multiSelect, tagSelect, userMultiSelect, userSelect, inlineData, inlineForm, queryBuilder | Any default is dropped to `null`. |
 | **As-is** | text, textarea, email, url, date, dateTime, time, etc. | Stored verbatim. |
 
 Practical consequence: to give a `select`/`status` a default, **create the field → create its enums → `list-enums` to read the row IDs → set `defaultValue` to that UUID** (e.g. via `update-field`).

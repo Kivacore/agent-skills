@@ -94,7 +94,7 @@ kiva acl rules create \
 kiva acl role-queries create \
   --roleIds "$VIEWER_ID" \
   --dataSourceId $CONTACTS_ID \
-  --query '{"field":"record_owner","operator":"eq","value":"{{userId}}"}' \
+  --query '{"combinator":"and","rules":[{"field":"record_owner","operator":"active_user"}]}' \
   --restrictionLevel "hidden" \
   --json
 # → { data: { id: "019e22cc-...", ... } }
@@ -122,7 +122,7 @@ kiva acl rules list --roleId $EDITOR_ID --json | python3 -c \
 
 # Confirm role query
 kiva acl role-queries list --roleId $VIEWER_ID --json
-# → 1 role query, restrictionLevel: "hidden", query: {field: "record_owner", ...}
+# → 1 role query, restrictionLevel: "hidden", query: {combinator: "and", rules: [{field: "record_owner", ...}]}
 ```
 
 ---
