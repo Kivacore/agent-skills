@@ -44,7 +44,7 @@ kiva --tenant <n> auth who --json  # signed in as the user, and on the tenant, y
 kiva env which                     # active env points at the SAME backend the app uses
 ```
 
-Pass the same `--tenant <n>` when you mint the token, and `--env <id>` on both if the app uses another environment. Leave both out to test on the saved tenant and environment. Unlike `kiva auth tenants use`, they do not switch the user's other terminals. They need CLI 1.6.2 or later; on an older one, use `kiva auth tenants use <n>` and `kiva env use <id>`. If the tenant has no session, ask the user to run `kiva auth tenants use <n>` once.
+Pass the same `--tenant <n>` when you mint the token, and `--env <id>` on both if the app uses another environment. Leave both out to test on the saved tenant and environment. Unlike `kiva auth tenants use`, they do not switch the user's other terminals. They need CLI 1.6.2 or later; on an older one, use `kiva auth tenants use <n>` and `kiva env use <id>`. If the tenant has no session, ask the user to run `kiva auth tenants use <n>` once and to choose that tenant on the approval page.
 
 The app must be configured (its `KivaAuthProvider apiUrl`) against the **same KIVA environment** as the CLI's active env, or the exchange will reject the token.
 
