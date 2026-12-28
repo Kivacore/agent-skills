@@ -297,7 +297,9 @@ Once you have drafted the full plan, **stop and self-validate** against this che
 
 ## Related Skills
 
-Dispatch these for the actual implementation work in each phase:
+Dispatch these for the actual implementation work in each phase.
+
+**kiva-data-grid-page-design** and **kiva-record-detail-form-design** are not part of this repo. They come from `kivacore/design-skills`: install them with `npx skills add kivacore/design-skills`, if the user agrees. Without them, use **kiva-app-dev-react**.
 
 | Phase / topic | Skill |
 |---------------|-------|
