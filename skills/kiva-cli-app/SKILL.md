@@ -128,7 +128,7 @@ Sub-resource groups (each list/get/create/update/delete): `models` · `tools` ·
 - `create` makes it for the signed-in user alone. `--workspace` gives it to everyone in the workspace, which needs the Manage Agent Commands permission; `--app <appId>` beside it says which of the workspace's apps it is for. `rights` in `list` says what the user may write.
 - `set-ownership <id> --to app --app <appId> --product <productId>` ships it to every workspace of those products that installed the app. It needs a development account and a shared (`APP`) app. From then on an `update` reaches those workspaces at once.
 - `--system` with `--product` is for platform admins only.
-- Inside the KIVA Work agent only `list` and `get` work: there the user creates and changes commands in Preferences → Commands.
+- Inside the KIVA Work agent only `list` and `get` work. There its `save_command` tool creates and changes a command, after the user has seen the whole text and approved it; the `kiva-work-commands` skill says how to write one. Sharing, shipping and deleting are done in Preferences → Commands.
 
 ### widgets — the Widget Canvas library
 `list` · `publish <dir> --app <appId> [--create]` · `delete <name> --app <appId>` (`--kiva` instead of `--app`: platform admins only, for widgets every tenant sees)
