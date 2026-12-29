@@ -165,6 +165,10 @@ Prove the schema works against real data:
 
 Full test playbook (edge cases, default-value checks, relation round-trip) is in [references/workflow-examples.md](references/workflow-examples.md#test-playbook).
 
+## Records that ship with an app
+
+Default rows of a list (stages, leave types, categories) can travel with a shared app: mark them as installation data. Only simple data sources of the app can hold them. How, what travels, and what `required` means: **kiva-create-app**, `references/sharing-an-app.md`.
+
 ## References
 
 - **[references/field-types.md](references/field-types.md)** — Full field-type catalog: intent → type, configuration (`options`/`relationDataSourceId`/enums), stored DB type, default-value rules, reserved slugs, and access-control levels.

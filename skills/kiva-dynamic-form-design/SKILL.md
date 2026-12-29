@@ -102,12 +102,14 @@ Use a custom validation when a token cannot express the rule:
 
 ## Conditional behavior
 
-Two mechanisms, both JSONata (or Query Builder JSON) over the form's values:
+Two mechanisms in the layout, both JSONata (or Query Builder JSON) over the form's values, and one on the data source:
 
 - **Computed keys** — declarative, per field: `computedHidden`, `computedRequired`, `computedLabel`, `computedDescription`, `computedFormula` (writes the field's value).
 - **Actions** — imperative blocks: `fieldActions` on a field (fires when *that* field changes) and `formActions` at the root (`onFormLoad` / `onFormBeforeSubmit` / `onFormAfterSubmit`). A block runs its `conditionalItems` top-to-bottom, first truthy wins, else `elseActions`, then `unconditionalActions` always.
 
-Prefer a computed key when the rule is "this field's state depends on the values"; use an action when one change must write *other* fields. Full semantics, the 8 step methods, and worked expressions: [references/actions-and-expressions.md](references/actions-and-expressions.md).
+- **Form rules of the data source** — the same kind of steps, saved on the data source and run in **every** form of it, before the form's own actions. Saved with one call per rule: [references/form-rules.md](references/form-rules.md).
+
+Prefer a computed key when the rule is "this field's state depends on the values"; use an action when one change must write *other* fields, and a form rule when every form of the data source must behave so. Full semantics, the 8 step methods, and worked expressions: [references/actions-and-expressions.md](references/actions-and-expressions.md).
 
 ## CRUD commands
 
@@ -170,6 +172,7 @@ Run through this list — each item maps to a failure that is silent at save tim
 | [references/form-layout-schema.md](references/form-layout-schema.md) | Authoring or editing any layout JSON — the authoritative key-by-key contract, binding resolution, sections, and the legacy format |
 | [references/field-type-catalog.md](references/field-type-catalog.md) | Choosing `type` / `componentType` per field, or wiring enum-backed and relation fields |
 | [references/actions-and-expressions.md](references/actions-and-expressions.md) | Adding conditional visibility, auto-fill, lifecycle automation, or submit validation |
+| [references/form-rules.md](references/form-rules.md) | Adding a rule that every form of the data source runs (`/v1/dev/…/form-rules`) |
 | [references/schemas/form-layout.schema.json](references/schemas/form-layout.schema.json) | Machine-validating a layout document before saving |
 | [references/examples/form-layout.full.example.json](references/examples/form-layout.full.example.json) | A complete example exercising sections, spans, computed keys, actions, and validations |
 | [references/examples/form-layout.minimal.example.json](references/examples/form-layout.minimal.example.json) | The smallest correct form — a starting point for simple asks |

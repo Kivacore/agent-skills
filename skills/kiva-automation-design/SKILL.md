@@ -143,9 +143,9 @@ Any node, root or chained, can be gated on what the trigger brought in: a webhoo
 - **`agent tasks`/`recurring-tasks` ≠ automations.** Scheduling recurring *work* is the `recurrence` trigger here; the `kiva agent tasks` group is unrelated (and currently non-functional).
 - **Validate then test, every time.** Re-read the graph and fire the trigger once. Delete throwaway records/automations you create.
 
-## Shared (product) automations
+## Shared automations
 
-An automation an account lists may be **shared by its product**: it is read-only there (writes answer 403), and the account can pause it for itself or copy it to customize. Details, endpoints and the product-account side: [references/shared-automations.md](references/shared-automations.md).
+An automation an account lists may be **shared by another account**: the product's own, or the development account that publishes the app. It is read-only there (writes answer 403), and the account can pause it for itself or copy it to customize. Details, endpoints and how to share one: [references/shared-automations.md](references/shared-automations.md).
 
 ## Validate
 
@@ -174,6 +174,6 @@ Full test playbook is in [references/workflow-examples.md](references/workflow-e
 - **[references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md)** — Every trigger type and action-node type: when to use it, its scalar flags, and its `data`/mapping shape (with key casing). Plus the validation/casing gotchas per type.
 - **[references/conditions-and-trigger-data.md](references/conditions-and-trigger-data.md)**: node conditions and trigger data. Covers the context a node evaluates against (`metadata.history[0]` = trigger), each trigger type's payload shape, query vs memory mode, rule fields vs `#FIELD=`/`#FORMULA=`/`#TEMPLATE=` markers vs JSONata `expression`, in-memory operator limits, `skipped`/`invalid` outcomes, and how to inspect a node's `input-schema`.
 - **[references/securing-inbound-webhooks.md](references/securing-inbound-webhooks.md)**: protecting the webhook a `webhook` trigger listens on: Basic Auth, signed deliveries (`standard-webhooks`, `hmac-hex`, `hmac-base64`, `stripe`, `slack`), write-only and once-shown credentials, replay limits, and how to send a test post that passes them.
-- **[references/shared-automations.md](references/shared-automations.md)**: automations a product shares with its accounts: `read_only`, pause, copy, sharing from the product account, and the credential rule.
+- **[references/shared-automations.md](references/shared-automations.md)**: automations that run in other accounts: `read_only`, pause, copy, sharing from the product's own or a development account, and the credential rule.
 - **[references/workflow-examples.md](references/workflow-examples.md)**: end-to-end worked automations (record trigger + conditional multi-node graph; webhook payload gating root and chained nodes), the validation checklist, and the run/test playbook.
 - **kiva-platform** → `references/automation-and-workflows.md` — the conceptual catalog (what each trigger/node *means*). **kiva-cli-app** — CLI command index; `kiva automation … --help` for exhaustive flags. For `data-source-query`/`custom-query` node payloads and field mappings, see **kiva-api-dev** → `references/data-source-query-guide.md` and `references/formula-design-guide-llm.md`. For replacing scripts with built-in nodes, see [references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md#replacing-a-script-with-built-in-nodes). When a script is really needed, its in-sandbox SDK (`api.query` DSQL + `api.ds.*` CRUD, injected `record`/`data`) is in [references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md#execute-script-in-sandbox-sdk); for `api.query` DSQL syntax see the **kiva-dsql-query-design** skill.

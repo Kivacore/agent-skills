@@ -1,6 +1,11 @@
-# Shared (product) automations
+# Shared automations
 
-A **product** (for example an industry app family) has its own account. Automations that account keeps with ownership `SYSTEM` or `APP` run in **every account of the product that has the automation's app**: all accounts for a system app, only the accounts that installed it for a store app. An archived app shares nothing. The automation runs on each account's own data.
+An automation can run in accounts other than the one that keeps it. Two kinds of account share:
+
+- **The product's own account.** A product (for example an industry app family) has one. Automations it keeps with ownership `SYSTEM` or `APP` run in **every account of the product that has the automation's app**: all accounts for a system app, only the accounts that installed it for a store app.
+- **A development account that publishes an app.** Its `APP` automations of that app run in the accounts that install the app. The app has to be `APP` and kept by the same account, and automation, app and installing account have to be of the same product.
+
+The automation runs on each account's own data. Uninstalling the app, archiving it, or making the app or the automation `CUSTOM` again stops it there at once.
 
 ## What an account sees
 
@@ -14,11 +19,11 @@ A **product** (for example an industry app family) has its own account. Automati
 | `ownership_editable` | `true` exactly when the caller may change the sharing (see below) |
 | `product_account_count` | how many accounts it runs in; `null` when not computed for the caller |
 
-Which triggers run in the other accounts: **record triggers** (on the account's own writes), **recurrence** (once per account, as the account's creator, else its oldest active member), and **button / manual runs** (in the account of the user who presses). **Webhook, emailhook and webform triggers stay with the product's account.** A recurrence does not run in an account that is marked for deletion, suspended, or whose trial ended with no sign of payment.
+Which triggers run in the other accounts: **record triggers** (on the account's own writes), **recurrence** (once per account, as the account's creator, else its oldest active member), and **button / manual runs** (in the account of the user who presses). **Webhook, emailhook and webform triggers stay with the account that keeps the automation.** A recurrence does not run in an account that is marked for deletion, suspended, or whose trial ended with no sign of payment.
 
 ## Read-only: writes answer 403
 
-Every write to a shared automation (rename, status, triggers, nodes) answers **403** `This automation is shared by the product and is read-only in this account. Pause it here or copy it to customize.` Nodes, triggers and the node input schema can still be read.
+Every write to a shared automation (rename, status, triggers, nodes) answers **403** and says that the automation is shared and read-only in this account: pause it here or copy it to customize. Nodes, triggers and the node input schema can still be read.
 
 ## Pause it in this account
 
@@ -40,11 +45,19 @@ kiva curl /v1/dev/apps/<appId>/automations/<automationId>/copy -X POST -d '{"nam
 
 The copy is a `CUSTOM` automation of the account with its triggers and nodes. It is **always created off** (`status: 2`): edit it, switch it on, **and pause the shared original**, or both run. Read the answer before switching it on:
 
-- `cleared.connections`: steps that used the product account's connection; choose one of this account's.
-- `cleared.webforms`: webform triggers on the product's webform, copied off with no webform.
+- `cleared.connections`: steps that used a connection of the account that shares it; choose one of this account's.
+- `cleared.webforms`: webform triggers on that account's webform, copied off with no webform.
 - `cleared.tables`: record triggers on a data source this account does not have, copied off.
 - `webhooks_created`: webhook and emailhook triggers get a new webhook of this account, so the sender needs the new address.
 
-## Sharing from the product's own account
+## Sharing an automation
 
-Only the product's own account shares: an **Administrator** there calls `PATCH /v1/dev/apps/<appId>/automations/<automationId>/ownership` with `{"ownership":"APP"}` (share) or `{"ownership":"CUSTOM"}` (stop); the list's `ownership_editable` says when. `SYSTEM` is set by the platform team. Credentials written into a step (credential headers, `user:pass@` or `?api_key=` URLs, `api_key`/`token`/`secret`/`password` values, keys in scripts) are refused with **400** naming each; keep them in a connection (`{{connection.api_key}}`). A step on this account's connection is saved with a `warnings` entry: it fails in other accounts.
+An **Administrator** of the account that keeps it calls `PATCH /v1/dev/apps/<appId>/automations/<automationId>/ownership` with `{"ownership":"APP"}` (share) or `{"ownership":"CUSTOM"}` (stop); the list's `ownership_editable` says when. `SYSTEM` is set by the platform team.
+
+- **In the product's own account** the automation has to belong to an app the product provides.
+- **In a development account** the automation has to belong to an `APP` app of this account; `owner_product_id` is taken from the app when you leave it out. For any other app it is only marked and runs nowhere else, and the answer says so in `warnings`. Usually you share the automations together with their app, in one step: **kiva-create-app**, `references/sharing-an-app.md`.
+- **What you change later runs at the installers too**, on their data, without asking them. Test a change in a copy first.
+
+Write no fixed values of your own account into a step: a user, record, template or connection that exists only there means nothing elsewhere. Use the trigger record's fields, roles, and data sources that every account has or that belong to the app.
+
+Credentials written into a step (credential headers, `user:pass@` or `?api_key=` URLs, `api_key`/`token`/`secret`/`password` values, keys in scripts) are refused with **400** naming each; keep them in a connection (`{{connection.api_key}}`). A step on this account's connection is shared with a `warnings` entry: it fails in the other accounts, because a connection belongs to one account.

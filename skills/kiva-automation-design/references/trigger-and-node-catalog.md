@@ -91,6 +91,10 @@ A node runs work. Created/updated **by type** (kebab `--type`), deleted type-ind
 
 > Internal node types (everything except `external-action`) auto-assign their `action_type_id` from the kebab `--type` — you never set it. Only `external-action` requires `--actionTypeId`.
 
+### File paths (attachments of send-email and of messaging actions)
+
+Every path is checked before the first file is downloaded. A file outside the account's own folders answers **403** `Refused to access file outside tenant scope`, and a path with `..` answers **400** `File path must not leave its folder`: the step fails and nothing is sent. Take the path from the record's file field or from an earlier `generate-document` step; do not write one by hand.
+
 ### `assignees[]` item shape (send-email / send-notification / request-*)
 
 `{ "type": <ASSIGNMENT_RULE_TYPE>, "userId"?, "userIds"?[], "fieldSlug"?, "teamId"?, "roleId"?, "unitId"?, "anchorField"?, "includeDescendants"?, "immediateOnly"? }`. `type` is required; the other keys depend on the rule type.

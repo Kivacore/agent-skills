@@ -1,6 +1,6 @@
 ---
 name: kiva-create-app
-description: Create a new KIVA app from the terminal with `kiva apps create` and bootstrap a local dev workspace. Use when the user wants to scaffold a new app (web app / `external-app`, React techstack), create an app with an empty git repo, remix an existing template app, list remixable template apps, clone an existing app's repo locally, or generate the `.env` for local development against KIVA. Triggers on "create an app", "new web app", "scaffold a KIVA app", "start a new KIVA frontend/project", "empty app repo", "remix a template app", "clone my app locally", "set up local development for an app", `kiva apps create`, `kiva apps clone`, `kiva apps templates`, or any KIVA app-creation + local-dev-bootstrap task via the CLI. For the full CLI command index see kiva-cli-app; for building the app's code after cloning see kiva-app-dev-react.
+description: Create a new KIVA app from the terminal with `kiva apps create` and bootstrap a local dev workspace. Use when the user wants to scaffold a new app (web app / `external-app`, React techstack), create an app with an empty git repo, remix an existing template app, list remixable template apps, clone an existing app's repo locally, or generate the `.env` for local development against KIVA. Triggers on "create an app", "new web app", "scaffold a KIVA app", "start a new KIVA frontend/project", "empty app repo", "remix a template app", "clone my app locally", "set up local development for an app", `kiva apps create`, `kiva apps clone`, `kiva apps templates`, or any KIVA app-creation + local-dev-bootstrap task via the CLI. Also covers sharing a finished app with other accounts: "publish my app", "let customers install this app", "ship default records with the app", "uninstall an app". For the full CLI command index see kiva-cli-app; for building the app's code after cloning see kiva-app-dev-react.
 ---
 
 # KIVA App Creation (CLI)
@@ -42,7 +42,7 @@ kiva apps create --name "From Template" --slug my-copy --from-template crm-start
 Key flags (`kiva apps create --help` for the full list):
 
 - `--name <name>` — required.
-- `--slug <slug>` — **required** (lowercase letters/numbers/`-`/`_`, must start with a letter). Verify it's free first with `kiva apps check-slug --slug <slug>`.
+- `--slug <slug>` — **required** (starts with a lowercase letter, then lowercase letters, numbers and single hyphens; no underscores). Verify it's free first with `kiva apps check-slug --slug <slug>`.
 - `--type <appType>` — defaults to `external-app` (the only creatable type today).
 - `--techstack <id>` — defaults to `react-spa`. **The id is `react-spa`, not `react-ts`.**
 - `--description`, `--route-path </crm>`.
@@ -102,6 +102,17 @@ kiva apps templates --app-type all  # every app type
 ```
 
 Use a listed `id` or `slug` with `apps create --from-template`.
+
+## Share the app with other accounts
+
+A development account can share an app, so that accounts of its products install it. The app's data sources, automations, roles, AI agents and tools go along when you name them in `cascade`, and records the lists need can travel as installation data:
+
+```bash
+kiva curl /v1/dev/apps/<appId>/ownership -X PATCH \
+  -d '{"ownership":"APP","owner_product_id":["<productId>"],"cascade":["dataSources","automations","roles","agents"]}'
+```
+
+What each part becomes at the installing account, what stops a sharing, how to ship records, and what the installer can change: [references/sharing-an-app.md](references/sharing-an-app.md). Read it before you share or install an app.
 
 ## Critical rules & gotchas
 
