@@ -6,6 +6,8 @@ reference for this skill. If the package README changes, refresh this file.
 
 # @kivacore/signin
 
+> For app setup, pass an explicit scope list based on the app's required operations. The package examples and default below include `Read.All`. Keep that grant only when the app needs it. [OAuth2 app and scope workflow](../../kiva-api-dev/SKILL.md#oauth2-apps-clients-and-scopes)
+
 Authentication provider for KIVA apps. Provides "Sign in with KIVA" experience with automatic environment detection — standalone apps use OAuth2 Authorization Code + PKCE via page redirect, while iframe-embedded apps receive tokens via `window.postMessage` from the host.
 
 Supports **React**, **Vue**, **React Native**, **Electron**, and **Next.js SSR** via separate entrypoints.

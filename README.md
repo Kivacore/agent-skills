@@ -18,7 +18,7 @@ npx skills add kivacore/agent-skills
 
 | Skill                     | Description                                                                                       | Location                                            |
 | :------------------------ | :------------------------------------------------------------------------------------------------ | :-------------------------------------------------- |
-| **KIVA API Dev**       | Integrate with KIVA API using `@kivacore/api-client` and `@kivacore/signin`.                     | [SKILL.md](./skills/kiva-api-dev/SKILL.md)       |
+| **KIVA API Dev**       | Configure OAuth2 apps, clients, and scopes. Integrate with the KIVA API using `@kivacore/api-client` and `@kivacore/signin`. | [SKILL.md](./skills/kiva-api-dev/SKILL.md) |
 | **KIVA App Dev React** | Build KIVA React TypeScript applications end-to-end, combining auth, collections, queries, TanStack patterns, and production-grade UI implementation. | [SKILL.md](./skills/kiva-app-dev-react/SKILL.md) |
 | **KIVA HTML Mini Apps** | Build standalone Preact HTML apps with CDN components, KIVA data, shared sessions and optional KIVA branding. Package them for macOS with Neutralino and external-browser device sign-in. | [SKILL.md](./skills/kiva-html-mini-apps/SKILL.md) |
 | **KIVA API Doctor**    | Post-implementation checklist to catch bugs, performance issues, and code quality problems in KIVA API code. | [SKILL.md](./skills/kiva-api-doctor/SKILL.md)    |

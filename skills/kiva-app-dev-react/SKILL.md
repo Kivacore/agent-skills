@@ -48,6 +48,8 @@ Use this skill when you are:
 
 ### Root provider setup
 
+Set `VITE_OAUTH2_SCOPES` to the minimum approved scopes for this app’s startup and features. [OAuth2 app and scope workflow](../kiva-api-dev/SKILL.md#oauth2-apps-clients-and-scopes)
+
 ```tsx
 import { KivaAuthProvider } from '@kivacore/signin'
 
@@ -55,7 +57,7 @@ import { KivaAuthProvider } from '@kivacore/signin'
   apiUrl={import.meta.env.VITE_API_BASE_URL}
   clientId={import.meta.env.VITE_OAUTH2_CLIENT_ID}
   redirectUri={import.meta.env.VITE_OAUTH2_REDIRECT_URI}
-  scopes={['offline_access', 'Read.All', 'DS.ReadWrite.All', 'Users.Read']}
+  scopes={(import.meta.env.VITE_OAUTH2_SCOPES ?? '').split(/\s+/).filter(Boolean)}
   callbackPath="/auth/callback"
 >
   <QueryClientProvider client={queryClient}>

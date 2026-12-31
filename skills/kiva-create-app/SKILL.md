@@ -51,6 +51,8 @@ Key flags (`kiva apps create --help` for the full list):
 
 `--empty-repo` and `--from-template` are mutually exclusive.
 
+Review the provisioned or inherited OAuth client's scopes in **Studio → API Apps & Keys** before using it. Grant and request only what the app needs. For dozens of sources, prefer `DS.Read.All` for reads and `DS.ReadWrite.All` when writes span dozens, subject to any source allowlist. Use `--no-api-app` when you plan to use a separately configured client. [OAuth2 app and scope workflow](../kiva-api-dev/SKILL.md#oauth2-apps-clients-and-scopes)
+
 ## Check a slug is available
 
 Slugs are unique per tenant, so check before you create:
@@ -90,7 +92,7 @@ Then run it:
 cd ./my-crm && pnpm install && pnpm run dev
 ```
 
-Local app setup writes the client’s ordinary scopes to `VITE_OAUTH2_SCOPES`. The sandbox CLI requests `Architect.ReadWrite.All` separately for developer operations.
+Local app setup writes the client’s ordinary scopes to `VITE_OAUTH2_SCOPES`. Narrow the generated request to the app’s actual needs. The sandbox CLI requests `Architect.ReadWrite.All` separately for developer operations.
 
 The command writes `.env` and clones for you, but **cannot change your shell's directory** — `cd` into the printed path yourself. It refuses to clone into a non-empty directory.
 

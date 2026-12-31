@@ -58,7 +58,7 @@ Package: `@kivacore/signin` (peer dep: `@kivacore/api-client >= 0.0.10`, `react 
 
 ### KivaAuthProvider Setup
 
-Wrap application root:
+Wrap the application root with the approved scopes for its startup calls and features. [OAuth2 app and scope workflow](../../kiva-api-dev/SKILL.md#oauth2-apps-clients-and-scopes)
 
 ```tsx
 import { KivaAuthProvider } from '@kivacore/signin'
@@ -67,7 +67,7 @@ import { KivaAuthProvider } from '@kivacore/signin'
   apiUrl={import.meta.env.VITE_API_BASE_URL}
   clientId={import.meta.env.VITE_OAUTH2_CLIENT_ID}
   redirectUri={import.meta.env.VITE_OAUTH2_REDIRECT_URI}
-  scopes={['offline_access', 'Read.All', 'DS.ReadWrite.All', 'Users.Read']}
+  scopes={(import.meta.env.VITE_OAUTH2_SCOPES ?? '').split(/\s+/).filter(Boolean)}
   callbackPath="/auth/callback"
 >
   <App />
@@ -81,7 +81,7 @@ import { KivaAuthProvider } from '@kivacore/signin'
 | `apiUrl` | `string` | `https://api.kiva.app` | API base URL |
 | `clientId` | `string` | Built-in default | OAuth2 client ID |
 | `redirectUri` | `string` | `origin + callbackPath` | OAuth2 redirect URI |
-| `scopes` | `string[]` | `['offline_access', 'Read.All', ...]` | OAuth2 scopes |
+| `scopes` | `string[]` | `['offline_access', 'Read.All', ...]` | Pass the app's minimum required OAuth2 scope list explicitly |
 | `callbackPath` | `string` | `/auth/callback` | OAuth callback route |
 | `forceMode` | `'standalone' \| 'iframe'` | Auto-detected | Force auth mode |
 | `storageKeyPrefix` | `string` | `kiva_oauth2_` | localStorage prefix |
@@ -141,7 +141,8 @@ const client = useKivaClient() // RestApiClient | null
 VITE_API_BASE_URL=https://localhost:3366
 VITE_OAUTH2_CLIENT_ID=your-client-id
 VITE_OAUTH2_REDIRECT_URI=http://localhost:3000/auth/callback
-VITE_OAUTH2_SCOPES=openid profile offline_access Users.Read DS.ReadWrite.All
+# Sign-in with current-user lookup and refresh
+VITE_OAUTH2_SCOPES=openid offline_access User.Read
 ```
 
 ---

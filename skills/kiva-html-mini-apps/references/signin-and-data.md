@@ -19,6 +19,8 @@ For browser PKCE, register the exact URL obtained from `new URL('./index.html', 
 
 The [callback page](../assets/country-atlas/index.html) and [sibling bootstrap](../assets/country-atlas/capitals.html) implement the following contract:
 
+The snippet mirrors the starter’s scope list. When provisioning a client for a one-source app, choose the exact `DS.Read.<ScopeSlug>` grant from the tenant catalog and update the scope list on both pages. [OAuth2 app and scope workflow](../../kiva-api-dev/SKILL.md#oauth2-apps-clients-and-scopes)
+
 ```js
 const callback = new URL('./index.html', location.href);
 const storageKey = 'kiva:country-atlas:' + apiUrl + ':' + callback.pathname;
