@@ -30,8 +30,8 @@ Action nodes are the building blocks of an automation's execution graph. The dev
 - `send-notification` — pushes an in-app or device notification
 - `create-record` — inserts a record into a target data source
 - `update-records` — updates the matching records in a target data source, at most 100 per execution; saving it without a condition needs the user's approval
-- `request-approval` — opens an approval cycle against an input data source
-- `request-input` — collects ad-hoc input from a user via the input data source
+- `request-approval` — asks people to approve or reject, optionally with fields to fill in, and waits for the answer (see [Approval & Input Requests](#approval--input-requests))
+- `request-input` — asks people to fill in fields of an input data source, and waits for the answer
 - `http-request` — fires an HTTP request (supports batch mode, transformers, and connection auth)
 - `data-source-query` — runs a data source query and emits the result into the chain
 - `custom-query` — runs a saved custom SQL query
@@ -40,6 +40,23 @@ Action nodes are the building blocks of an automation's execution graph. The dev
 - `ai-agent` — invokes a KIVA AI agent
 - `execute-script` — runs a sandboxed JavaScript snippet. Last resort: it starts a sandbox per execution and reaches data over HTTP, so use the nodes above for record writes, reads, HTTP calls, and conditions (see **kiva-automation-design**)
 - `wait-for` — bridge action that delays the next step. Does no work itself; forwards input data unchanged and queues the next step(s) with `tenant_job_queue.process_after = clock_timestamp() + delaySeconds` so the worker defers execution. Configure via `data.delaySeconds` (integer, ≤ 30 days) or the `data.delayValue` + `data.delayUnit` (`seconds`/`minutes`/`hours`/`days`) pair.
+
+## Approval & Input Requests
+
+The human step of a workflow. A request node stops the flow, asks the chosen people, and continues with their answer.
+
+- **Who can answer:** fixed users, the users in a field of the record, or rules resolved on each run (role, team, team manager, hierarchy unit, the unit above the record owner). Only active users count.
+- **First answer wins:** one answer completes the request. Several approvals are several request nodes in a chain.
+- **Notification:** everybody asked gets an in-app and push notification that opens the request. People answer in the web app or through the API.
+- **What is asked:** approve or reject, fields of an input data source, or both, plus an optional comment.
+- **What follows:** the next nodes receive the decision, the values, who answered and when, and the record that started the run. They run after a rejection too, so they branch on the status. Writing the answer to a record is a node of its own.
+- **Kept on the request:** the question, the fields as they were asked, and the answer stay on the request as its history.
+- **Access:** the people asked and the user who started the run see a request; only the people asked can answer. Who may change the approvers is the `automations` permission.
+- **Endpoints for apps:** `GET /v1/requests`, `GET /v1/requests/{id}`, `PUT /v1/requests/{id}/answer`.
+
+It has no deadline, reminder, delegation or "everybody must approve". The `approvalStatus` field type is a separate, older feature and is not connected to requests.
+
+→ How to build, test and integrate one: **kiva-automation-design** → `references/approval-and-input-requests.md`.
 
 ## Composition Features
 

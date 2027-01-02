@@ -16,7 +16,8 @@ The platform is composed of building blocks that compose into apps:
 - **Fields** — 45+ field types defining each data source's schema: text, numbers, dates, selections, relations, files, formulas, nested data, and more.
 - **Enumerations** — Reusable option sets for selection fields (color, icon, ordering).
 - **Custom Queries** — SQL-based analytics templates with variable interpolation, runtime filters, and multi-database targeting.
-- **Automations** — Event-driven workflows: triggers (record changes, schedule, webhook, email, webform, button) → action-node chains (email, notifications, record ops, HTTP, AI, scripts).
+- **Automations** — Event-driven workflows: triggers (record changes, schedule, webhook, email, webform, button) → action-node chains (email, notifications, record ops, approvals, HTTP, AI, scripts).
+- **Approval & Input Requests** — An automation step that asks people to approve something or fill in fields, waits for the first answer, and continues with it.
 
 Detailed building-block specifications: [references/core-building-blocks.md](references/core-building-blocks.md).
 
@@ -29,6 +30,7 @@ This skill holds the *concepts*. For doing the work, use the dedicated skill:
 | Design a data source (schema, fields, relations, enums, access) | **kiva-data-source-design** |
 | Create an app, or share a finished app with other accounts (its data sources, automations, roles, agents, default records) | **kiva-create-app** |
 | Build an automation (triggers + action-node graph) | **kiva-automation-design** |
+| Ask people for an approval or for data in a process, or show and answer those requests in an app | **kiva-automation-design** (`references/approval-and-input-requests.md`) |
 | Build a custom AI agent + its sub-resources | **kiva-agent-design** |
 | Author AI tools the system base agent ("Kiva Agent") calls | **kiva-app-ai-tools** |
 | Design an email template | **kiva-email-template-design** |
@@ -60,7 +62,7 @@ AI agent builder with tool binding, knowledge bases, MCP servers, 18+ model prov
 
 ### Automation & Workflows
 
-Event-driven automation engine: trigger types and action-node types, conditional flows, action chains, archiving. Concept overview: [references/automation-and-workflows.md](references/automation-and-workflows.md).
+Event-driven automation engine: trigger types and action-node types, conditional flows, action chains, approval and input requests that wait for a person's answer, archiving. Concept overview: [references/automation-and-workflows.md](references/automation-and-workflows.md).
 → Build automations: **kiva-automation-design**.
 
 ### Authentication & Multi-Tenancy

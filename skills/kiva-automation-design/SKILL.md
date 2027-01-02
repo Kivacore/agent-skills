@@ -1,6 +1,6 @@
 ---
 name: kiva-automation-design
-description: Design, build, validate, and test a KIVA automation (workflow) end-to-end using the `kiva automation` CLI commands. Use when the user wants to automate a process — fire actions when records are created/modified/deleted, on a schedule, from a webhook/email/webform, or on a button click — and chain action nodes (send email/notification, create/update records, request approval/input, HTTP request, query a data source, generate a document, run an AI prompt/agent, wait, or run a script when no built-in node fits). Covers picking the right trigger, choosing built-in nodes over `execute-script`, composing the action-node graph (conditions, field mappings, parent/child sequencing), gating any node — root or chained — on the trigger's incoming data (webhook body, webform answers, inbound email, app event, triggering record) via condition rules, `#FIELD=`/`#FORMULA=`/`#TEMPLATE=` value markers, `metadata.history[0]` and JSONata expressions, and proving it runs. Triggers on "create an automation", "when a record is created/updated do X", "send an email/notification automatically", "schedule a recurring job", "webhook/email trigger", "secure/sign a webhook", "webhook signature/Basic Auth", "only run if the webhook/payload/email has X", "condition on trigger data", "node condition", "approval workflow", "build a workflow", "automation trigger", "action node", `kiva automation create`, `kiva automation create-trigger`, `kiva automation create-node`, or any KIVA automation/workflow design + validation + testing task.
+description: Design, build, validate, and test a KIVA automation (workflow) end-to-end using the `kiva automation` CLI commands. Use when the user wants to automate a process — fire actions when records are created/modified/deleted, on a schedule, from a webhook/email/webform, or on a button click — and chain action nodes (send email/notification, create/update records, request approval/input, HTTP request, query a data source, generate a document, run an AI prompt/agent, wait, or run a script when no built-in node fits). Covers picking the right trigger, choosing built-in nodes over `execute-script`, composing the action-node graph (conditions, field mappings, parent/child sequencing), gating any node — root or chained — on the trigger's incoming data (webhook body, webform answers, inbound email, app event, triggering record) via condition rules, `#FIELD=`/`#FORMULA=`/`#TEMPLATE=` value markers, `metadata.history[0]` and JSONata expressions, and proving it runs. Triggers on "create an automation", "when a record is created/updated do X", "send an email/notification automatically", "schedule a recurring job", "webhook/email trigger", "secure/sign a webhook", "webhook signature/Basic Auth", "only run if the webhook/payload/email has X", "condition on trigger data", "node condition", "approval workflow", "ask someone to approve", "who can approve", "wait for an answer", "approval request", "data input request", "build a workflow", "automation trigger", "action node", `kiva automation create`, `kiva automation create-trigger`, `kiva automation create-node`, or any KIVA automation/workflow design + validation + testing task.
 ---
 
 # KIVA Automation Design
@@ -124,6 +124,17 @@ Any node, root or chained, can be gated on what the trigger brought in: a webhoo
 - **Root node that reads a data source** (record triggers, or a button/manual trigger with a source): rules are folded into the SQL read and `field` is a data-source field slug. Markers compiled from the trigger let the incoming value filter the rows (`email = #FIELD=customer_email`). Every other node evaluates in memory, with fewer operators. The same markers work in `update-records` `target_data_source_condition` and query `filters`.
 - **Outcomes:** a false condition ends the execution `skipped`: no record log, no next steps. An un-evaluable one ends the job `invalid` (unsupported in-memory operator, failing marker, non-boolean expression, rules on a recurrence trigger). Neither is retried.
 
+## Approvals and input requests
+
+`request-approval` and `request-input` stop the flow until somebody answers. The full guide, with the payload, the rules for who can answer, a worked example and the test steps, is [references/approval-and-input-requests.md](references/approval-and-input-requests.md). Read it before you build either one. The essentials:
+
+- **Design it with the user first:** who can answer, which fields they fill in, what happens on approval **and** on rejection, and where the answer is stored.
+- **The first answer completes the request.** There is no "everybody must approve", deadline or reminder.
+- **The child's input row is the answer**, not the record: `status`, `values.<slug>`, `comment`, `answered_by`, and `record_id` of the record that started the run.
+- **Children of an approval also run after a rejection.** Give each one a condition on `status` (`approved` / `rejected`).
+- **The answer is not saved to a record.** Add an `update-records` child that matches `id` `=` `#FIELD=record_id`.
+- **Name people by field or rule** (`assign_to`, `assignees`) rather than by fixed user id. If nobody active is found, the step fails.
+
 ## Critical rules
 
 - **`execute-script` is the last resort.** Record inserts and updates, reads, conditions, value formatting, and HTTP calls all have built-in nodes. See [Built-in nodes first](#built-in-nodes-first).
@@ -154,7 +165,8 @@ After authoring, confirm the graph is exactly what you intended:
 1. `kiva automation get --appSlug <app> --automationId <id> --json` — confirm `name`, `status`, `source_data_source_id`, and the embedded `triggers[]`.
 2. `kiva automation list-triggers --appSlug <app> --automationId <id> --json` — confirm each trigger's `type`, watched data source, and per-type config (`recurrence_*`, `modified_columns`, …).
 3. `kiva automation list-nodes --appSlug <app> --automationId <id> --json` — confirm every node's `name`, `parent` (sequence), `condition`, `data`, and `field_mapping`. ⚠️ Every internal node's `type` reads back as `"action"` (the generic node type) — the specific action identity is the auto-assigned `action_type_id`, not the kebab `--type` you passed. Use `get-node` to confirm `data`/`field_mapping`/`target_data_source_id` landed (the create response omits them).
-4. If the graph has an `execute-script` node, confirm that no built-in node can do its work ([Built-in nodes first](#built-in-nodes-first)).
+4. If the graph has a request node, confirm that it names who can answer, that its `input_data_source_id` is set when it asks for `fields`, and that every child of a `request-approval` has a condition on `status` ([guide](references/approval-and-input-requests.md)).
+5. If the graph has an `execute-script` node, confirm that no built-in node can do its work ([Built-in nodes first](#built-in-nodes-first)).
 
 Detailed "what correct looks like" checklist is in [references/workflow-examples.md](references/workflow-examples.md#validation-checklist).
 
@@ -165,7 +177,8 @@ Prove it fires:
 1. **Record/button/manual triggers:** create or modify a record in the watched data source (`kiva ds create … `) so the trigger condition matches, then read back the side effects (the created/updated record, a notification, etc.).
 2. **Recurrence:** confirm the schedule fields; for an immediate check, also attach a `manual-activation` trigger and run it, or lower the interval temporarily.
 3. **Webhook/emailhook/webform:** confirm the auto-created `tenant_webhook`/webform binding exists, then post to it. If a node has a condition on the payload, post one matching and one non-matching payload, and confirm only the first one produced side effects. A webhook with Basic Auth or signed deliveries refuses a plain post (`401`/`403`): send the credentials or a valid signature, as shown in [references/securing-inbound-webhooks.md](references/securing-inbound-webhooks.md#testing-a-protected-webhook).
-4. **Clean up:** delete throwaway records, then `kiva automation delete --appSlug <app> --automationId <id>` for any test automation.
+4. **Approval and input requests:** the run waits until you answer. Put yourself among the people asked, answer once with approve and once with reject, and confirm that only the matching branch ran ([how](references/approval-and-input-requests.md#test-it)).
+5. **Clean up:** answer open test requests, delete throwaway records, then `kiva automation delete --appSlug <app> --automationId <id>` for any test automation.
 
 Full test playbook is in [references/workflow-examples.md](references/workflow-examples.md#test-playbook).
 
@@ -173,6 +186,7 @@ Full test playbook is in [references/workflow-examples.md](references/workflow-e
 
 - **[references/trigger-and-node-catalog.md](references/trigger-and-node-catalog.md)** — Every trigger type and action-node type: when to use it, its scalar flags, and its `data`/mapping shape (with key casing). Plus the validation/casing gotchas per type.
 - **[references/conditions-and-trigger-data.md](references/conditions-and-trigger-data.md)**: node conditions and trigger data. Covers the context a node evaluates against (`metadata.history[0]` = trigger), each trigger type's payload shape, query vs memory mode, rule fields vs `#FIELD=`/`#FORMULA=`/`#TEMPLATE=` markers vs JSONata `expression`, in-memory operator limits, `skipped`/`invalid` outcomes, and how to inspect a node's `input-schema`.
+- **[references/approval-and-input-requests.md](references/approval-and-input-requests.md)**: `request-approval` and `request-input`. Covers the payload, who can answer and the `assignees` rules (also used by `send-email` and `send-notification`), what the next node receives, several approvals, limits, testing, and the endpoints to show and answer requests in your own app.
 - **[references/securing-inbound-webhooks.md](references/securing-inbound-webhooks.md)**: protecting the webhook a `webhook` trigger listens on: Basic Auth, signed deliveries (`standard-webhooks`, `hmac-hex`, `hmac-base64`, `stripe`, `slack`), write-only and once-shown credentials, replay limits, and how to send a test post that passes them.
 - **[references/shared-automations.md](references/shared-automations.md)**: automations that run in other accounts: `read_only`, pause, copy, sharing from the product's own or a development account, and the credential rule.
 - **[references/workflow-examples.md](references/workflow-examples.md)**: end-to-end worked automations (record trigger + conditional multi-node graph; webhook payload gating root and chained nodes), the validation checklist, and the run/test playbook.

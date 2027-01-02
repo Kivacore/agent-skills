@@ -65,6 +65,8 @@ The key fact: **the trigger payload never goes away.**
 - On a **root node** (no `parent`), the trigger record *is* the input row. Its keys sit at the top level, so `status` means the trigger's `status`. `metadata.history` is empty there.
 - On a **chained node**, the top level holds the **previous node's output**, one row per execution. The trigger record is at **`metadata.history[0].record`**, and step *i*'s record is at `metadata.history[i].record`. On a record-modified trigger, `metadata.history[0].oldRecord` holds the row as it was before the change.
 
+After a `request-approval` or `request-input` node, the previous node's output is the **answer** (`status`, `values`, `answered_by`, `record_id`, …), not the record: see [approval-and-input-requests.md](approval-and-input-requests.md).
+
 So on a chained node, `status` means the previous node's output field. To mean the trigger's `status`, write `metadata.history[0].record.status`.
 
 ## What the trigger record holds, per trigger type

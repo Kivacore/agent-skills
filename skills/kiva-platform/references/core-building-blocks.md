@@ -30,7 +30,7 @@ Every data source is composed of fields. 45+ field types cover all data modeling
 | **Nested data** | inlineData (nested JSON arrays), inlineForm (nested objects) |
 | **Files** | file, image, fileStorageFolder |
 | **Computed** | formula (JSONata expressions), display (read-only computed) |
-| **Workflow** | approvalStatus, taskList, todo |
+| **Workflow** | approvalStatus (not connected to the approval requests of automations), taskList, todo |
 | **Advanced** | json, queryBuilder, locationSelect |
 | **System** (system tables only; no account can create them) | enum, systemEnum, systemBuffer, systemVector, systemTextArray, systemUuidArray |
 

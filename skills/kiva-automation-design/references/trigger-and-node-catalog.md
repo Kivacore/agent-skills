@@ -77,8 +77,8 @@ A node runs work. Created/updated **by type** (kebab `--type`), deleted type-ind
 | `send-notification` | In-app/push notification | base only | `data`: `subject`, `message`, `notify_to`, `notify_users[]`, `assignees[]` |
 | `create-record` | Insert a record | `--targetDataSourceId` | `field_mapping`, `dynamic_field_mapping`, `data` |
 | `update-records` | Update matching records (**at most 100 per execution**, see [Update many records](#update-many-records); needs a condition, see [Updating without a condition](#updating-without-a-condition)) | `--targetDataSourceId`, `--targetDataSourceFieldId` | `target_data_source_condition`, `field_mapping`, `dynamic_field_mapping`, `data` |
-| `request-approval` | Pause for an approval | base only | `data`, `field_mapping`, `input_data_source_id` |
-| `request-input` | Pause for user input | base only | `data`, `field_mapping`, `input_data_source_id` |
+| `request-approval` | Ask people to approve or reject, and wait for the first answer. Full guide: [approval-and-input-requests.md](approval-and-input-requests.md) | `--inputDataSourceId` | `data`: `subject`, `message`, `assign_to[]` (user field slugs), `assign_to_users[]`, `assignees[]`, `fields[]` (`{selected_field, required}`) |
+| `request-input` | Ask people to fill in fields, and wait for the first answer. Same guide | `--inputDataSourceId` (the data source `fields` come from) | as `request-approval` |
 | `http-request` | Call an external API | `--connectionId`, `--connectionAccountId`, `--targetDataSourceId`, `--requestMethod` (`GET`…`DELETE`), `--contentType`, `--customEndpoint`, `--relativeEndpoint`, `--batch`, `--batchSize` (1–10000), `--outputTransformer`, `--batchTransformer`, `--errorTransformer` | `data`, `field_mapping`, `dynamic_field_mapping`, `custom_headers[]` (`{key,value}`, ≤100), `input_transformer`, `pre_action_request`, `post_action_request` |
 | `data-source-query` | Read one data source | `--targetDataSourceId` | `data` (camelCase: `columns`, `filterKeyword`, `filters`, `formulas`, `childQueries`, `calculations`, `orderBy`, `limit` 0–100000, `offset`, `fullCount`, `recordId`, `runPerRecord`) |
 | `custom-query` | Run a saved custom query (joins, counts, sums, grouping) | base only | `data`: `custom_query_id`, `filters`, `limit` (0–50000), `offset`, `runPerRecord` |
@@ -97,7 +97,7 @@ Every path is checked before the first file is downloaded. A file outside the ac
 
 ### `assignees[]` item shape (send-email / send-notification / request-*)
 
-`{ "type": <ASSIGNMENT_RULE_TYPE>, "userId"?, "userIds"?[], "fieldSlug"?, "teamId"?, "roleId"?, "unitId"?, "anchorField"?, "includeDescendants"?, "immediateOnly"? }`. `type` is required; the other keys depend on the rule type.
+`{ "type": <ASSIGNMENT_RULE_TYPE>, "userId"?, "userIds"?[], "fieldSlug"?, "teamId"?, "roleId"?, "unitId"?, "anchorField"?, "includeDescendants"?, "immediateOnly"? }`. `type` is required; the other keys depend on the rule type. The types, their keys and the anchor user are listed in [approval-and-input-requests.md](approval-and-input-requests.md#assignees-rules).
 
 ### Replacing a script with built-in nodes
 

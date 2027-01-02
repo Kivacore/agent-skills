@@ -51,6 +51,7 @@
 - Notification center with read/unread tracking
 - Per-type notification preferences
 - Device-based push notifications
+- Notifications of an approval or input request open the request, where the person answers it (**kiva-automation-design** → `references/approval-and-input-requests.md`)
 - Email notification delivery
 
 ### Email
